@@ -34,7 +34,7 @@
         </div>
         <div>
           <h1 class="text-base font-bold leading-none">FLETES GM</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Flujo de Caja & Equipos</p>
+          <p class="text-xs text-slate-400 mt-0.5">Flujo de Caja, Equipos & Subcontratos</p>
         </div>
       </div>
       <div class="flex items-center space-x-2">
@@ -62,8 +62,8 @@
         <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Saldo Neto Total en Caja</span>
         <div class="text-3xl font-extrabold text-emerald-400 mt-1" id="kpiSaldoNeto">$0</div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-800/80 text-xs">
-          <span class="text-slate-400">Ingresos: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
-          <span class="text-slate-400">Egresos/Costos: <strong class="text-rose-400" id="kpiEgresos">$0</strong></span>
+          <span class="text-slate-400">Cobrado Total: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
+          <span class="text-slate-400">Costos/Egresos: <strong class="text-rose-400" id="kpiEgresos">$0</strong></span>
         </div>
       </div>
 
@@ -74,11 +74,11 @@
         <span class="text-[10px] text-slate-500 mt-1 block">Margen neto transporte</span>
       </div>
 
-      <!-- Ganancia Bobcat S130 -->
+      <!-- Ganancia Bobcat + Subcontratos -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
-        <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">🚜 Bobcat S130</span>
+        <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">🚜 Faenas Bobcat/Relleno</span>
         <div class="text-lg font-bold text-amber-400 mt-0.5" id="kpiGananciaBobcat">$0</div>
-        <span class="text-[10px] text-slate-500 mt-1 block">Ganancia subservicio</span>
+        <span class="text-[10px] text-slate-500 mt-1 block">Equipo + Subcontrato material</span>
       </div>
     </div>
 
@@ -96,7 +96,7 @@
         <span>+ Nuevo Flete</span>
       </button>
       <button onclick="abrirModalNuevo('bobcat')" class="touch-btn w-full py-3 px-3 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-amber-600/20 flex items-center justify-center space-x-1.5 transition">
-        <span>+ Bobcat S130</span>
+        <span>+ Bobcat / Relleno</span>
       </button>
     </div>
 
@@ -111,7 +111,7 @@
         <select id="filtroTipo" onchange="renderHistorial()" class="bg-slate-800 border border-slate-700 text-[11px] text-slate-200 rounded-lg px-2 py-1 focus:outline-none">
           <option value="todos">Todos</option>
           <option value="flete">Solo Fletes</option>
-          <option value="bobcat">Solo Bobcat S130</option>
+          <option value="bobcat">Bobcat S130 + Relleno</option>
         </select>
       </div>
       <div id="listaFletes" class="space-y-3 max-h-96 overflow-y-auto pr-1">
@@ -138,7 +138,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Formulario (Flete o Equipo Bobcat S130) -->
+  <!-- MODAL: Formulario (Flete o Faena Bobcat S130 + Camión Material Relleno) -->
   <div id="modalNuevoFlete" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center hidden">
     <div class="bg-slate-900 border-t sm:border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -151,10 +151,10 @@
 
         <!-- Selector Tipo de Servicio -->
         <div>
-          <label class="text-xs text-slate-400 block mb-1">Tipo de Servicio / Equipo</label>
+          <label class="text-xs text-slate-400 block mb-1">Tipo de Operación</label>
           <select id="tipo_servicio" onchange="actualizarCamposFormulario()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-slate-100 focus:outline-none focus:border-indigo-500">
             <option value="flete">🚛 Flete / Transporte</option>
-            <option value="bobcat">🚜 1. Minicargador Bobcat S130 (Subservicio)</option>
+            <option value="bobcat">🚜 Bobcat S130 + Subcontrato Camión Relleno</option>
           </select>
         </div>
 
@@ -169,21 +169,41 @@
           </div>
         </div>
 
-        <!-- Campo Descripción / Cliente opcional -->
+        <!-- Campo Descripción / Cliente -->
         <div>
-          <label class="text-xs text-slate-400 block mb-1">Detalle / Cliente / Ruta (Opcional)</label>
-          <input type="text" id="detalle" placeholder="Ej: Obra Curauma / Traslado Valparaíso" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+          <label class="text-xs text-slate-400 block mb-1">Detalle / Cliente / Obra</label>
+          <input type="text" id="detalle" placeholder="Ej: Nivelación terreno + 3 camionadas estabilizado" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <!-- Bloque Exclusivo Subservicio Bobcat S130 -->
-        <div id="bloqueSubservicio" class="hidden border-t border-amber-500/30 pt-3 bg-amber-500/5 p-3 rounded-xl space-y-2">
-          <div class="flex justify-between items-center">
-            <span class="text-xs font-bold text-amber-400">Contrato Subservicio Bobcat S130</span>
-            <span class="text-[11px] font-semibold text-emerald-400" id="previewGananciaBobcat">Ganancia: $0</span>
+        <!-- Bloque Exclusivo Bobcat S130 + Subcontrato Camión con Relleno -->
+        <div id="bloqueSubservicio" class="hidden border border-amber-500/30 bg-amber-500/5 p-3.5 rounded-xl space-y-3">
+          <div class="flex justify-between items-center border-b border-amber-500/20 pb-1.5">
+            <span class="text-xs font-bold text-amber-400">🚜 Desglose Equipo & Subcontrato Relleno</span>
+            <span class="text-xs font-extrabold text-emerald-400" id="previewGananciaBobcat">Ganancia: $0</span>
           </div>
+          
+          <!-- Subcontrato Camión con Material de Relleno -->
+          <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800 space-y-2">
+            <div class="flex justify-between items-center">
+              <span class="text-[11px] font-bold text-sky-400">🚛 Camión + Material Relleno</span>
+              <span class="text-[10px] font-semibold text-emerald-400" id="previewMargenMaterial">Extra ganado: $0</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Costo Subcontrato ($)</label>
+                <input type="number" id="costo_material" placeholder="Lo que pagas" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+              </div>
+              <div>
+                <label class="text-[10px] text-slate-400 block mb-1">Cobro a Cliente ($)</label>
+                <input type="number" id="cobro_material" placeholder="Costo + tu extra" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+              </div>
+            </div>
+          </div>
+
+          <!-- Costo Subservicio Bobcat S130 -->
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Costo Contrato Subservicio ($)</label>
-            <input type="number" id="costo_subservicio" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-amber-500/40 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-amber-400">
+            <label class="text-[11px] text-slate-300 block mb-1">Costo Contrato Bobcat S130 ($ si aplica arriendo)</label>
+            <input type="number" id="costo_subservicio" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
           </div>
         </div>
 
@@ -302,10 +322,10 @@
 
       if (tipo === 'bobcat') {
         bloqueSub.classList.remove('hidden');
-        lblIngreso.textContent = "Cobro a Cliente ($)";
-        lblConductor.textContent = "Operador (Opcional)";
+        lblIngreso.textContent = "Cobro Servicio Bobcat ($)";
+        lblConductor.textContent = "Operador Bobcat";
         lblPeajes.textContent = "Traslado / Cama Baja";
-        lblEgresosTitulo.textContent = "Gastos Adicionales del Equipo ($)";
+        lblEgresosTitulo.textContent = "Gastos Operativos de Faena ($)";
       } else {
         bloqueSub.classList.add('hidden');
         lblIngreso.textContent = "Ingreso Flete ($)";
@@ -317,24 +337,32 @@
     }
 
     function calcularVistaPreviaGanancia() {
-      let ingreso = Number(document.getElementById('ingreso_flete').value || 0);
+      let ingresoBobcat = Number(document.getElementById('ingreso_flete').value || 0);
+      let cobroMat = Number(document.getElementById('cobro_material').value || 0);
+      let costoMat = Number(document.getElementById('costo_material').value || 0);
       let costoSub = Number(document.getElementById('costo_subservicio').value || 0);
+      
       let comb = Number(document.getElementById('combustible').value || 0);
       let peaj = Number(document.getElementById('peajes').value || 0);
       let cond = Number(document.getElementById('conductor').value || 0);
       let viat = Number(document.getElementById('viaticos').value || 0);
 
-      let ganancia = ingreso - (costoSub + comb + peaj + cond + viat);
+      let margenExtraMaterial = cobroMat - costoMat;
+      let elMat = document.getElementById('previewMargenMaterial');
+      elMat.textContent = `Extra ganado: $${margenExtraMaterial.toLocaleString('es-CL')}`;
+      elMat.className = `text-[10px] font-bold ${margenExtraMaterial >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      let gananciaTotal = (ingresoBobcat + cobroMat) - (costoSub + costoMat + comb + peaj + cond + viat);
       let el = document.getElementById('previewGananciaBobcat');
-      el.textContent = `Ganancia Neta: $${ganancia.toLocaleString('es-CL')}`;
-      el.className = `text-[11px] font-bold ${ganancia >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      el.textContent = `Ganancia Neta: $${gananciaTotal.toLocaleString('es-CL')}`;
+      el.className = `text-xs font-extrabold ${gananciaTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
     }
 
     function abrirModalNuevo(tipoDefault = 'flete') {
       document.getElementById('formFlete').reset();
       document.getElementById('editIndex').value = "-1";
       document.getElementById('tipo_servicio').value = tipoDefault;
-      document.getElementById('modalTitulo').textContent = tipoDefault === 'bobcat' ? "Subservicio Bobcat S130" : "Registrar Nuevo Flete";
+      document.getElementById('modalTitulo').textContent = tipoDefault === 'bobcat' ? "Faena Bobcat S130 + Relleno" : "Registrar Nuevo Flete";
       document.getElementById('fecha').valueAsDate = new Date();
       actualizarCamposFormulario();
       toggleModal('modalNuevoFlete');
@@ -351,6 +379,8 @@
       document.getElementById('fecha').value = item.fecha || '';
       document.getElementById('detalle').value = item.detalle || '';
       document.getElementById('ingreso_flete').value = item.ingreso_flete || 0;
+      document.getElementById('cobro_material').value = item.cobro_material || 0;
+      document.getElementById('costo_material').value = eg.costo_material || 0;
       document.getElementById('costo_subservicio').value = eg.costo_subservicio || 0;
       document.getElementById('combustible').value = eg.combustible || 0;
       document.getElementById('peajes').value = eg.peajes || 0;
@@ -382,12 +412,14 @@
       let registro = {
         id: editIdx >= 0 ? fletesData[editIdx].id : `${prefijo}-${Date.now().toString().slice(-4)}`,
         tipo_servicio: tipo,
-        equipo: tipo === 'bobcat' ? '1. Minicargador Bobcat S130' : 'Camión Flete',
+        equipo: tipo === 'bobcat' ? 'Minicargador Bobcat S130 + Camión Relleno' : 'Camión Flete',
         fecha: document.getElementById('fecha').value,
         detalle: document.getElementById('detalle').value.trim(),
         ingreso_flete: Number(document.getElementById('ingreso_flete').value || 0),
+        cobro_material: tipo === 'bobcat' ? Number(document.getElementById('cobro_material').value || 0) : 0,
         egresos: {
           costo_subservicio: tipo === 'bobcat' ? Number(document.getElementById('costo_subservicio').value || 0) : 0,
+          costo_material: tipo === 'bobcat' ? Number(document.getElementById('costo_material').value || 0) : 0,
           combustible: Number(document.getElementById('combustible').value || 0),
           peajes: Number(document.getElementById('peajes').value || 0),
           conductor: Number(document.getElementById('conductor').value || 0),
@@ -424,7 +456,7 @@
       try {
         let contentEncoded = btoa(unescape(encodeURIComponent(JSON.stringify(fletesData, null, 2))));
         let bodyData = {
-          message: "Actualización de fletes y equipos desde iPhone",
+          message: "Actualización de fletes, Bobcat S130 y subcontratos",
           content: contentEncoded
         };
         if (fileSha) bodyData.sha = fileSha;
@@ -458,19 +490,23 @@
       let subservicioTotal = 0, comb = 0, peaj = 0, cond = 0, viat = 0;
 
       fletesData.forEach(item => {
-        let ing = Number(item.ingreso_flete || 0);
+        let ingServicio = Number(item.ingreso_flete || 0);
+        let ingMaterial = Number(item.cobro_material || 0);
+        let ingTotalItem = ingServicio + ingMaterial;
+
         let eg = item.egresos || {};
         let cSub = Number(eg.costo_subservicio || 0);
+        let cMat = Number(eg.costo_material || 0);
         let cComb = Number(eg.combustible || 0);
         let cPeaj = Number(eg.peajes || 0);
         let cCond = Number(eg.conductor || 0);
         let cViat = Number(eg.viaticos || 0);
 
-        let egItem = cSub + cComb + cPeaj + cCond + cViat;
-        let netoItem = ing - egItem;
+        let egItem = cSub + cMat + cComb + cPeaj + cCond + cViat;
+        let netoItem = ingTotalItem - egItem;
 
-        totalIngresos += ing;
-        subservicioTotal += cSub;
+        totalIngresos += ingTotalItem;
+        subservicioTotal += (cSub + cMat);
         comb += cComb;
         peaj += cPeaj;
         cond += cCond;
@@ -515,22 +551,40 @@
 
         let eg = item.egresos || {};
         let cSub = Number(eg.costo_subservicio || 0);
+        let cMat = Number(eg.costo_material || 0);
         let comb = Number(eg.combustible || 0);
         let peaj = Number(eg.peajes || 0);
         let cond = Number(eg.conductor || 0);
         let viat = Number(eg.viaticos || 0);
-        let totalEg = cSub + comb + peaj + cond + viat;
-        let ingreso = Number(item.ingreso_flete || 0);
-        let neto = ingreso - totalEg;
+        
+        let totalEg = cSub + cMat + comb + peaj + cond + viat;
+        let ingBobcat = Number(item.ingreso_flete || 0);
+        let ingMat = Number(item.cobro_material || 0);
+        let ingresoTotal = ingBobcat + ingMat;
+        let neto = ingresoTotal - totalEg;
 
         let esBobcat = tipo === 'bobcat';
         let badgeHtml = esBobcat 
-          ? `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 BOBCAT S130</span>`
+          ? `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 BOBCAT + RELLENO</span>`
           : `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">🚛 FLETE</span>`;
 
-        let detalleSubservicio = esBobcat 
-          ? `<div class="col-span-2 text-amber-300 border-b border-slate-800/60 pb-1 mb-0.5">Costo Contrato Subservicio: <strong>$${cSub.toLocaleString('es-CL')}</strong></div>` 
-          : '';
+        let detalleExtraHtml = '';
+        if (esBobcat) {
+          let extraMat = ingMat - cMat;
+          detalleExtraHtml = `
+            <div class="col-span-2 bg-slate-950/70 p-2 rounded border border-slate-800/80 space-y-1 mb-1">
+              <div class="flex justify-between text-[10px]">
+                <span class="text-amber-300">Servicio Bobcat S130:</span>
+                <span class="text-slate-200 font-semibold">Cobro $${ingBobcat.toLocaleString('es-CL')} ${cSub > 0 ? `(Costo -$${cSub.toLocaleString('es-CL')})` : ''}</span>
+              </div>
+              ${(ingMat > 0 || cMat > 0) ? `
+              <div class="flex justify-between text-[10px] border-t border-slate-800/60 pt-1">
+                <span class="text-sky-300">Camión + Relleno:</span>
+                <span class="text-slate-200">Cobro $${ingMat.toLocaleString('es-CL')} / Costo -$${cMat.toLocaleString('es-CL')} <strong class="text-emerald-400">(+$${extraMat.toLocaleString('es-CL')})</strong></span>
+              </div>` : ''}
+            </div>
+          `;
+        }
 
         let card = document.createElement('div');
         card.className = `bg-slate-950 border ${esBobcat ? 'border-amber-500/30' : 'border-slate-800/80'} rounded-xl p-3.5 space-y-2.5`;
@@ -543,7 +597,7 @@
                 <span class="text-xs font-bold text-slate-200">${item.fecha}</span>
               </div>
               ${item.detalle ? `<div class="text-[11px] text-slate-300 mt-1">${item.detalle}</div>` : ''}
-              <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">Cobrado / Ingreso: +$${ingreso.toLocaleString('es-CL')}</div>
+              <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">Cobro Total Cliente: +$${ingresoTotal.toLocaleString('es-CL')}</div>
             </div>
             <div class="flex items-center space-x-1">
               <button data-action="edit" data-index="${index}" class="touch-btn bg-slate-800 active:bg-sky-600 px-2.5 py-1.5 rounded-lg text-sky-400 active:text-white font-bold text-xs">✏️</button>
@@ -552,7 +606,7 @@
           </div>
 
           <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-400 bg-slate-900/40 p-2 rounded-lg border border-slate-800/40">
-            ${detalleSubservicio}
+            ${detalleExtraHtml}
             <div>Combustible: <strong class="text-slate-200">$${comb.toLocaleString('es-CL')}</strong></div>
             <div>${esBobcat ? 'Traslado:' : 'Peajes:'} <strong class="text-slate-200">$${peaj.toLocaleString('es-CL')}</strong></div>
             <div>${esBobcat ? 'Operador:' : 'Conductor:'} <strong class="text-slate-200">$${cond.toLocaleString('es-CL')}</strong></div>
@@ -560,8 +614,8 @@
           </div>
 
           <div class="flex justify-between items-center pt-0.5 text-xs">
-            <span class="text-slate-400">Costos Totales: <strong class="text-rose-400">-$${totalEg.toLocaleString('es-CL')}</strong></span>
-            <span class="font-bold ${neto >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Ganancia: $${neto.toLocaleString('es-CL')}</span>
+            <span class="text-slate-400">Egresos Totales: <strong class="text-rose-400">-$${totalEg.toLocaleString('es-CL')}</strong></span>
+            <span class="font-bold ${neto >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Ganancia Neta: $${neto.toLocaleString('es-CL')}</span>
           </div>
         `;
 
@@ -592,7 +646,7 @@
       chartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: ['Subservicio Bobcat', 'Combustible', 'Peajes/Trasl.', 'Conductor/Op.', 'Viáticos', 'Ganancia Neta'],
+          labels: ['Subcontratos (Equipo/Mat.)', 'Combustible', 'Peajes/Trasl.', 'Conductor/Op.', 'Viáticos', 'Ganancia Neta'],
           datasets: [{
             data: [subservicio, comb, peaj, cond, viat, Math.max(0, saldoNeto)],
             backgroundColor: ['#f59e0b', '#ef4444', '#ec4899', '#3b82f6', '#8b5cf6', '#10b981'],
@@ -618,7 +672,7 @@
     }
 
     function generarTextoScriptable() {
-      let scriptCode = `// Scriptable Widget para FLETES GM + Bobcat S130
+      let scriptCode = `// Scriptable Widget para FLETES GM + Bobcat S130 + Relleno
 const DATA_URL = "${RAW_URL}";
 
 let req = new Request(DATA_URL);
@@ -627,9 +681,9 @@ let data = await req.loadJSON();
 let totalIngresos = 0, totalEgresos = 0, gananciaBobcat = 0, gananciaFletes = 0;
 
 data.forEach(item => {
-  let ing = Number(item.ingreso_flete || 0);
+  let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
   let eg = item.egresos || {};
-  let costos = Number(eg.costo_subservicio||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
+  let costos = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
   totalIngresos += ing;
   totalEgresos += costos;
   if (item.tipo_servicio === "bobcat") {
@@ -677,7 +731,7 @@ stackBottom.addSpacer();
 
 let col2 = stackBottom.addStack();
 col2.layoutVertically();
-let lblBc = col2.addText("Bobcat S130");
+let lblBc = col2.addText("Bobcat/Mat.");
 lblBc.textColor = new Color("#64748b");
 lblBc.font = Font.systemFont(8);
 let valBc = col2.addText(\`$\${gananciaBobcat.toLocaleString("es-CL")}\`);
