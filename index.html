@@ -4,10 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>GM SpA - Control de Caja y Equipos</title>
-<meta name="apple-mobile-web-app-title" content="GM SpA">
   
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GM SpA">
   <link rel="apple-touch-icon" href="https://img.icons8.com/m_rounded/512/FFFFFF/garage.png">
   
   <script src="https://cdn.tailwindcss.com"></script>
@@ -56,8 +56,9 @@
       <button onclick="toggleModal('modalToken')" class="touch-btn underline font-bold ml-2">Configurar</button>
     </div>
 
-    <!-- KPI Saldo Neto Total y Desglose por Línea -->
+    <!-- KPIs Principales -->
     <div class="grid grid-cols-2 gap-3">
+      <!-- Saldo Neto Total -->
       <div class="col-span-2 bg-gradient-to-br from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
         <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Saldo Neto Total en Caja</span>
         <div class="text-3xl font-extrabold text-emerald-400 mt-1" id="kpiSaldoNeto">$0</div>
@@ -78,7 +79,20 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
         <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">🚜 Faenas Bobcat/Relleno</span>
         <div class="text-lg font-bold text-amber-400 mt-0.5" id="kpiGananciaBobcat">$0</div>
-        <span class="text-[10px] text-slate-500 mt-1 block">Equipo + Subcontrato material</span>
+        <span class="text-[10px] text-slate-500 mt-1 block">Margen neto equipo/mat.</span>
+      </div>
+
+      <!-- KPI Uso Horómetro Bobcat S130 -->
+      <div class="col-span-2 bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 shadow-md flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">⏱️ Uso por Hora Bobcat S130 ($26.000/h)</span>
+          <div class="text-xl font-extrabold text-slate-100 mt-0.5" id="kpiValorHorasBobcat">$0</div>
+          <span class="text-[10px] text-slate-400 mt-0.5 block">Total facturado en servicios cobrados por hora</span>
+        </div>
+        <div class="text-right bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">
+          <span class="text-[9px] text-amber-300 uppercase block">Horas Totales</span>
+          <span class="text-base font-extrabold text-amber-400" id="kpiTotalHorasBobcat">0.0 hrs</span>
+        </div>
       </div>
     </div>
 
@@ -138,7 +152,7 @@
     </div>
   </div>
 
-  <!-- MODAL: Formulario (Flete o Faena Bobcat S130 + Camión Material Relleno) -->
+  <!-- MODAL: Formulario -->
   <div id="modalNuevoFlete" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center hidden">
     <div class="bg-slate-900 border-t sm:border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -175,11 +189,43 @@
           <input type="text" id="detalle" placeholder="Ej: Nivelación terreno + 3 camionadas estabilizado" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <!-- Bloque Exclusivo Bobcat S130 + Subcontrato Camión con Relleno -->
+        <!-- Bloque Exclusivo Bobcat S130 + Horómetro + Subcontrato Camión con Relleno -->
         <div id="bloqueSubservicio" class="hidden border border-amber-500/30 bg-amber-500/5 p-3.5 rounded-xl space-y-3">
           <div class="flex justify-between items-center border-b border-amber-500/20 pb-1.5">
-            <span class="text-xs font-bold text-amber-400">🚜 Desglose Equipo & Subcontrato Relleno</span>
+            <span class="text-xs font-bold text-amber-400">🚜 Desglose Equipo & Subcontrato</span>
             <span class="text-xs font-extrabold text-emerald-400" id="previewGananciaBobcat">Ganancia: $0</span>
+          </div>
+
+          <!-- Interruptor 1-Click: Cobro por Hora Bobcat S130 -->
+          <div class="bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/30 space-y-2.5">
+            <label class="flex items-center justify-between cursor-pointer touch-btn">
+              <div class="flex items-center space-x-2">
+                <input type="checkbox" id="cobrar_por_hora" onchange="toggleCobroHoras()" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
+                <span class="text-xs font-bold text-amber-300">⏱️ Cobrar Bobcat por Horas ($26.000/h)</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold" id="badgeHoras">Inactivo</span>
+            </label>
+
+            <div id="camposHorometro" class="hidden space-y-2 pt-2 border-t border-slate-800">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Hora Inicio</label>
+                  <input type="number" step="0.1" id="hora_inicio" placeholder="0.0" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Hora Fin</label>
+                  <input type="number" step="0.1" id="hora_fin" placeholder="0.0" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                  <label class="text-[10px] text-slate-400 block mb-1">Valor Hora ($)</label>
+                  <input type="number" id="valor_hora" value="26000" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-400 font-bold focus:outline-none focus:border-amber-400">
+                </div>
+              </div>
+              <div class="flex justify-between items-center bg-slate-950/80 px-2.5 py-1.5 rounded-lg text-[11px]">
+                <span class="text-slate-400">Total Uso: <strong class="text-slate-100" id="lblTotalHorasCalc">0.0 hrs</strong></span>
+                <span class="text-amber-400 font-bold" id="lblTotalValorHoras">$0</span>
+              </div>
+            </div>
           </div>
           
           <!-- Subcontrato Camión con Material de Relleno -->
@@ -312,6 +358,47 @@
       actualizarDashboard();
     }
 
+    function toggleCobroHoras() {
+      let activo = document.getElementById('cobrar_por_hora').checked;
+      let campos = document.getElementById('camposHorometro');
+      let badge = document.getElementById('badgeHoras');
+      let inputIngreso = document.getElementById('ingreso_flete');
+
+      if (activo) {
+        campos.classList.remove('hidden');
+        badge.textContent = "Incluido";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30";
+        inputIngreso.readOnly = true;
+        inputIngreso.classList.add('opacity-75', 'bg-slate-900');
+        calcularHorasBobcat();
+      } else {
+        campos.classList.add('hidden');
+        badge.textContent = "Inactivo";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold";
+        inputIngreso.readOnly = false;
+        inputIngreso.classList.remove('opacity-75', 'bg-slate-900');
+        calcularVistaPreviaGanancia();
+      }
+    }
+
+    function calcularHorasBobcat() {
+      let activo = document.getElementById('cobrar_por_hora').checked;
+      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
+      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
+      let valHora = parseFloat(document.getElementById('valor_hora').value || 26000);
+
+      let totalHoras = hFin > hIni ? (hFin - hIni) : 0;
+      let totalValor = Math.round(totalHoras * valHora);
+
+      document.getElementById('lblTotalHorasCalc').textContent = `${totalHoras.toFixed(1)} hrs`;
+      document.getElementById('lblTotalValorHoras').textContent = `$${totalValor.toLocaleString('es-CL')}`;
+
+      if (activo) {
+        document.getElementById('ingreso_flete').value = totalValor;
+      }
+      calcularVistaPreviaGanancia();
+    }
+
     function actualizarCamposFormulario() {
       let tipo = document.getElementById('tipo_servicio').value;
       let bloqueSub = document.getElementById('bloqueSubservicio');
@@ -326,8 +413,11 @@
         lblConductor.textContent = "Operador Bobcat";
         lblPeajes.textContent = "Traslado / Cama Baja";
         lblEgresosTitulo.textContent = "Gastos Operativos de Faena ($)";
+        toggleCobroHoras();
       } else {
         bloqueSub.classList.add('hidden');
+        document.getElementById('cobrar_por_hora').checked = false;
+        toggleCobroHoras();
         lblIngreso.textContent = "Ingreso Flete ($)";
         lblConductor.textContent = "Pago Conductor";
         lblPeajes.textContent = "Peajes";
@@ -362,6 +452,8 @@
       document.getElementById('formFlete').reset();
       document.getElementById('editIndex').value = "-1";
       document.getElementById('tipo_servicio').value = tipoDefault;
+      document.getElementById('valor_hora').value = 26000;
+      document.getElementById('cobrar_por_hora').checked = false;
       document.getElementById('modalTitulo').textContent = tipoDefault === 'bobcat' ? "Faena Bobcat S130 + Relleno" : "Registrar Nuevo Flete";
       document.getElementById('fecha').valueAsDate = new Date();
       actualizarCamposFormulario();
@@ -372,6 +464,7 @@
       let item = fletesData[index];
       let eg = item.egresos || {};
       let tipo = item.tipo_servicio || 'flete';
+      let horo = item.horometro || {};
 
       document.getElementById('editIndex').value = index;
       document.getElementById('tipo_servicio').value = tipo;
@@ -379,6 +472,12 @@
       document.getElementById('fecha').value = item.fecha || '';
       document.getElementById('detalle').value = item.detalle || '';
       document.getElementById('ingreso_flete').value = item.ingreso_flete || 0;
+      
+      document.getElementById('cobrar_por_hora').checked = Boolean(horo.activo);
+      document.getElementById('hora_inicio').value = horo.hora_inicio || '';
+      document.getElementById('hora_fin').value = horo.hora_fin || '';
+      document.getElementById('valor_hora').value = horo.valor_hora || 26000;
+
       document.getElementById('cobro_material').value = item.cobro_material || 0;
       document.getElementById('costo_material').value = eg.costo_material || 0;
       document.getElementById('costo_subservicio').value = eg.costo_subservicio || 0;
@@ -388,6 +487,7 @@
       document.getElementById('viaticos').value = eg.viaticos || 0;
 
       actualizarCamposFormulario();
+      if (horo.activo) calcularHorasBobcat();
       toggleModal('modalNuevoFlete');
     }
 
@@ -409,13 +509,28 @@
       let tipo = document.getElementById('tipo_servicio').value;
       let prefijo = tipo === 'bobcat' ? 'BC130' : 'FL';
 
+      let cobroPorHoraActivo = tipo === 'bobcat' && document.getElementById('cobrar_por_hora').checked;
+      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
+      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
+      let valHora = parseFloat(document.getElementById('valor_hora').value || 26000);
+      let totalHrs = cobroPorHoraActivo && hFin > hIni ? Number((hFin - hIni).toFixed(2)) : 0;
+      let totalValHoras = cobroPorHoraActivo ? Math.round(totalHrs * valHora) : 0;
+
       let registro = {
         id: editIdx >= 0 ? fletesData[editIdx].id : `${prefijo}-${Date.now().toString().slice(-4)}`,
         tipo_servicio: tipo,
         equipo: tipo === 'bobcat' ? 'Minicargador Bobcat S130 + Camión Relleno' : 'Camión Flete',
         fecha: document.getElementById('fecha').value,
         detalle: document.getElementById('detalle').value.trim(),
-        ingreso_flete: Number(document.getElementById('ingreso_flete').value || 0),
+        ingreso_flete: cobroPorHoraActivo ? totalValHoras : Number(document.getElementById('ingreso_flete').value || 0),
+        horometro: {
+          activo: cobroPorHoraActivo,
+          hora_inicio: cobroPorHoraActivo ? hIni : 0,
+          hora_fin: cobroPorHoraActivo ? hFin : 0,
+          valor_hora: valHora,
+          total_horas: totalHrs,
+          total_valor: totalValHoras
+        },
         cobro_material: tipo === 'bobcat' ? Number(document.getElementById('cobro_material').value || 0) : 0,
         egresos: {
           costo_subservicio: tipo === 'bobcat' ? Number(document.getElementById('costo_subservicio').value || 0) : 0,
@@ -456,7 +571,7 @@
       try {
         let contentEncoded = btoa(unescape(encodeURIComponent(JSON.stringify(fletesData, null, 2))));
         let bodyData = {
-          message: "Actualización de fletes, Bobcat S130 y subcontratos",
+          message: "Actualización GM SpA: Bobcat S130 horómetro y fletes",
           content: contentEncoded
         };
         if (fileSha) bodyData.sha = fileSha;
@@ -487,12 +602,18 @@
     function actualizarDashboard() {
       let totalIngresos = 0, totalEgresos = 0;
       let gananciaFletes = 0, gananciaBobcat = 0;
+      let totalHorasBobcat = 0, totalValorHorasBobcat = 0;
       let subservicioTotal = 0, comb = 0, peaj = 0, cond = 0, viat = 0;
 
       fletesData.forEach(item => {
         let ingServicio = Number(item.ingreso_flete || 0);
         let ingMaterial = Number(item.cobro_material || 0);
         let ingTotalItem = ingServicio + ingMaterial;
+
+        if (item.horometro && item.horometro.activo) {
+          totalHorasBobcat += Number(item.horometro.total_horas || 0);
+          totalValorHorasBobcat += Number(item.horometro.total_valor || 0);
+        }
 
         let eg = item.egresos || {};
         let cSub = Number(eg.costo_subservicio || 0);
@@ -527,6 +648,9 @@
       document.getElementById('kpiEgresos').textContent = `$${totalEgresos.toLocaleString('es-CL')}`;
       document.getElementById('kpiGananciaFletes').textContent = `$${gananciaFletes.toLocaleString('es-CL')}`;
       document.getElementById('kpiGananciaBobcat').textContent = `$${gananciaBobcat.toLocaleString('es-CL')}`;
+      
+      document.getElementById('kpiValorHorasBobcat').textContent = `$${totalValorHorasBobcat.toLocaleString('es-CL')}`;
+      document.getElementById('kpiTotalHorasBobcat').textContent = `${totalHorasBobcat.toFixed(1)} hrs`;
 
       renderHistorial();
       renderChart(subservicioTotal, comb, peaj, cond, viat, saldoNeto);
@@ -565,14 +689,23 @@
 
         let esBobcat = tipo === 'bobcat';
         let badgeHtml = esBobcat 
-          ? `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 BOBCAT + RELLENO</span>`
+          ? `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 BOBCAT S130</span>`
           : `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">🚛 FLETE</span>`;
 
         let detalleExtraHtml = '';
         if (esBobcat) {
           let extraMat = ingMat - cMat;
+          let horo = item.horometro || {};
+          let lineaHorometro = horo.activo 
+            ? `<div class="flex justify-between text-[10px] text-amber-300 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20 mb-1">
+                <span>⏱️ Horómetro (${horo.hora_inicio} → ${horo.hora_fin}):</span>
+                <strong>${horo.total_horas} hrs × $${Number(horo.valor_hora).toLocaleString('es-CL')} = $${Number(horo.total_valor).toLocaleString('es-CL')}</strong>
+               </div>`
+            : '';
+
           detalleExtraHtml = `
             <div class="col-span-2 bg-slate-950/70 p-2 rounded border border-slate-800/80 space-y-1 mb-1">
+              ${lineaHorometro}
               <div class="flex justify-between text-[10px]">
                 <span class="text-amber-300">Servicio Bobcat S130:</span>
                 <span class="text-slate-200 font-semibold">Cobro $${ingBobcat.toLocaleString('es-CL')} ${cSub > 0 ? `(Costo -$${cSub.toLocaleString('es-CL')})` : ''}</span>
@@ -672,7 +805,7 @@
     }
 
     function generarTextoScriptable() {
-      let scriptCode = `// Scriptable Widget para FLETES GM + Bobcat S130 + Relleno
+      let scriptCode = `// Scriptable Widget para GM SpA + Bobcat S130
 const DATA_URL = "${RAW_URL}";
 
 let req = new Request(DATA_URL);
@@ -699,7 +832,7 @@ let widget = new ListWidget();
 widget.backgroundColor = new Color("#0f172a");
 widget.setPadding(14, 14, 14, 14);
 
-let title = widget.addText("🚛 FLETES GM & BOBCAT");
+let title = widget.addText("🚛 GM SpA & BOBCAT");
 title.textColor = new Color("#94a3b8");
 title.font = Font.boldSystemFont(10);
 
