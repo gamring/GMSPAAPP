@@ -31,5 +31,22 @@
       "conductor": 0,
       "viaticos": 10000
     }
+  },
+  {
+    "id": "BC130-3345",
+    "tipo_servicio": "bobcat",
+    "equipo": "Minicargador Bobcat S130 + Camión Relleno",
+    "fecha": "2026-12-15",
+    "detalle": "Trabajo en lo valle a fernando cortes",
+    "ingreso_flete": 100000,
+    "cobro_material": 350000,
+    "egresos": {
+      "costo_subservicio": 0,
+      "costo_material": 260000,
+      "combustible": 30000,
+      "peajes": 20000,
+      "conductor": 0,
+      "viaticos": 10000
+    }
   }
 ]
