@@ -39,12 +39,20 @@
     "fecha": "2026-12-15",
     "detalle": "Trabajo en lo valle a fernando cortes",
     "ingreso_flete": 100000,
+    "horometro": {
+      "activo": false,
+      "hora_inicio": 0,
+      "hora_fin": 0,
+      "valor_hora": 26000,
+      "total_horas": 0,
+      "total_valor": 0
+    },
     "cobro_material": 350000,
     "egresos": {
       "costo_subservicio": 0,
       "costo_material": 260000,
-      "combustible": 30000,
-      "peajes": 20000,
+      "combustible": 60000,
+      "peajes": 0,
       "conductor": 0,
       "viaticos": 10000
     }
