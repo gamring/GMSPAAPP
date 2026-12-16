@@ -47,10 +47,10 @@
       "total_horas": 0,
       "total_valor": 0
     },
-    "cobro_material": 350000,
+    "cobro_material": 700000,
     "egresos": {
       "costo_subservicio": 0,
-      "costo_material": 250000,
+      "costo_material": 500000,
       "combustible": 60000,
       "peajes": 0,
       "conductor": 0,
