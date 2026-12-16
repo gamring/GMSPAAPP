@@ -51,10 +51,10 @@
     "egresos": {
       "costo_subservicio": 0,
       "costo_material": 500000,
-      "combustible": 60000,
+      "combustible": 40000,
       "peajes": 0,
-      "conductor": 0,
-      "viaticos": 10000
+      "conductor": 50000,
+      "viaticos": 0
     }
   }
 ]
