@@ -34,14 +34,17 @@
         </div>
         <div>
           <h1 class="text-base font-bold leading-none">GM SpA</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Flujo de Caja, Equipos & Subcontratos</p>
+          <p class="text-xs text-slate-400 mt-0.5">Flujo de Caja, Equipos & Inversión</p>
         </div>
       </div>
       <div class="flex items-center space-x-2">
+        <button onclick="toggleModal('modalInversion')" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-[11px] font-semibold rounded-full border border-slate-700 text-amber-400 transition">
+          💰 Inversión
+        </button>
         <button onclick="toggleModal('modalToken')" class="touch-btn p-2 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-full border border-slate-700 text-slate-300 transition">
           ⚙️
         </button>
-        <button onclick="toggleModal('modalScriptable')" class="touch-btn px-3 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-xs font-semibold rounded-full border border-slate-700 text-indigo-400 transition">
+        <button onclick="toggleModal('modalScriptable')" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-[11px] font-semibold rounded-full border border-slate-700 text-indigo-400 transition">
           Widget
         </button>
       </div>
@@ -56,14 +59,68 @@
       <button onclick="toggleModal('modalToken')" class="touch-btn underline font-bold ml-2">Configurar</button>
     </div>
 
-    <!-- KPIs Principales -->
+    <!-- Control de Periodo: Mensual / Anual / Histórico -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-md">
+      <div class="flex items-center space-x-2 flex-1">
+        <span class="text-xs font-semibold text-slate-400">📅 Período:</span>
+        <select id="filtroAnio" onchange="actualizarDashboard()" class="bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-100 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500">
+          <option value="todos">Todos los años</option>
+        </select>
+        <select id="filtroMes" onchange="actualizarDashboard()" class="bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-100 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500">
+          <option value="todos">Todo el año</option>
+          <option value="01">Enero</option>
+          <option value="02">Febrero</option>
+          <option value="03">Marzo</option>
+          <option value="04">Abril</option>
+          <option value="05">Mayo</option>
+          <option value="06">Junio</option>
+          <option value="07">Julio</option>
+          <option value="08">Agosto</option>
+          <option value="09">Septiembre</option>
+          <option value="10">Octubre</option>
+          <option value="11">Noviembre</option>
+          <option value="12">Diciembre</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Bloque Inversión Inicial (Payback / Momento 0) -->
+    <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-md space-y-2.5">
+      <div class="flex justify-between items-center">
+        <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">🏗️ Recuperación de Inversión Inicial</span>
+        <button onclick="toggleModal('modalInversion')" class="text-[10px] underline text-slate-400 hover:text-slate-200">Editar monto</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+          <span class="text-[9px] text-slate-400 block uppercase">Inversión (t=0)</span>
+          <span class="text-xs font-bold text-slate-100" id="kpiInversionInicial">$0</span>
+        </div>
+        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+          <span class="text-[9px] text-slate-400 block uppercase">Recuperado</span>
+          <span class="text-xs font-bold text-emerald-400" id="kpiRecuperado">$0</span>
+        </div>
+        <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
+          <span class="text-[9px] text-slate-400 block uppercase">Falta x Cubrir</span>
+          <span class="text-xs font-bold text-rose-400" id="kpiFaltaRecuperar">$0</span>
+        </div>
+      </div>
+      <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+        <div id="barraPayback" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+      </div>
+      <div class="flex justify-between text-[10px] text-slate-400">
+        <span>Progreso Payback (Acumulado Histórico)</span>
+        <strong class="text-emerald-400" id="lblPorcentajePayback">0%</strong>
+      </div>
+    </div>
+
+    <!-- KPIs del Período Seleccionado -->
     <div class="grid grid-cols-2 gap-3">
-      <!-- Saldo Neto Total -->
+      <!-- Saldo Neto del Periodo -->
       <div class="col-span-2 bg-gradient-to-br from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Saldo Neto Total en Caja</span>
+        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="lblTituloSaldo">Saldo Neto (Histórico)</span>
         <div class="text-3xl font-extrabold text-emerald-400 mt-1" id="kpiSaldoNeto">$0</div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-800/80 text-xs">
-          <span class="text-slate-400">Cobrado Total: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
+          <span class="text-slate-400">Cobrado: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
           <span class="text-slate-400">Costos/Egresos: <strong class="text-rose-400" id="kpiEgresos">$0</strong></span>
         </div>
       </div>
@@ -87,10 +144,10 @@
         <div>
           <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">⏱️ Uso por Hora Bobcat S130 ($26.000/h)</span>
           <div class="text-xl font-extrabold text-slate-100 mt-0.5" id="kpiValorHorasBobcat">$0</div>
-          <span class="text-[10px] text-slate-400 mt-0.5 block">Total facturado en servicios cobrados por hora</span>
+          <span class="text-[10px] text-slate-400 mt-0.5 block">Total facturado por hora en el período</span>
         </div>
         <div class="text-right bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">
-          <span class="text-[9px] text-amber-300 uppercase block">Horas Totales</span>
+          <span class="text-[9px] text-amber-300 uppercase block">Horas Período</span>
           <span class="text-base font-extrabold text-amber-400" id="kpiTotalHorasBobcat">0.0 hrs</span>
         </div>
       </div>
@@ -121,7 +178,7 @@
     <!-- Historial Independiente -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
       <div class="flex justify-between items-center mb-3">
-        <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Operaciones Registradas</h2>
+        <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Operaciones del Período</h2>
         <select id="filtroTipo" onchange="renderHistorial()" class="bg-slate-800 border border-slate-700 text-[11px] text-slate-200 rounded-lg px-2 py-1 focus:outline-none">
           <option value="todos">Todos</option>
           <option value="flete">Solo Fletes</option>
@@ -134,6 +191,24 @@
     </div>
 
   </main>
+
+  <!-- MODAL: Inversión Inicial -->
+  <div id="modalInversion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 space-y-4">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+        <h3 class="text-sm font-bold text-slate-100">💰 Configurar Inversión Inicial (t=0)</h3>
+        <button onclick="toggleModal('modalInversion')" class="touch-btn text-slate-400 hover:text-slate-200">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400">Ingresa el capital total invertido (compra de Bobcat, camión, trámites SpA, capital de trabajo). Se guarda en tu navegador y sincroniza para calcular tu recuperación real.</p>
+      <div>
+        <label class="text-xs text-slate-300 block mb-1">Monto Total Inversión Inicial ($)</label>
+        <input type="number" id="inputInversion" placeholder="Ej: 15000000" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
+      </div>
+      <button onclick="guardarInversionInicial()" class="touch-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition">
+        Guardar Inversión Inicial
+      </button>
+    </div>
+  </div>
 
   <!-- MODAL: Token -->
   <div id="modalToken" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -307,9 +382,11 @@
     let fletesData = [];
     let fileSha = "";
     let chartInstance = null;
+    let inversionInicial = Number(localStorage.getItem('gmspa_inversion_inicial') || 0);
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById('fecha').valueAsDate = new Date();
+      document.getElementById('inputInversion').value = inversionInicial > 0 ? inversionInicial : '';
       verificarTokenUI();
       cargarDatosIniciales();
       generarTextoScriptable();
@@ -337,6 +414,40 @@
       }
     }
 
+    function guardarInversionInicial() {
+      let val = Number(document.getElementById('inputInversion').value || 0);
+      inversionInicial = val;
+      localStorage.setItem('gmspa_inversion_inicial', String(val));
+      toggleModal('modalInversion');
+      actualizarDashboard();
+    }
+
+    function poblarAniosDisponibles() {
+      let select = document.getElementById('filtroAnio');
+      let actual = select.value;
+      let anios = new Set();
+      let anioActual = new Date().getFullYear().toString();
+      anios.add(anioActual);
+
+      fletesData.forEach(item => {
+        if (item.fecha && item.fecha.length >= 4) {
+          anios.add(item.fecha.substring(0, 4));
+        }
+      });
+
+      select.innerHTML = '<option value="todos">Todos los años</option>';
+      Array.from(anios).sort((a, b) => b.localeCompare(a)).forEach(anio => {
+        let opt = document.createElement('option');
+        opt.value = anio;
+        opt.textContent = anio;
+        select.appendChild(opt);
+      });
+
+      if ([...anios, 'todos'].includes(actual)) {
+        select.value = actual;
+      }
+    }
+
     async function cargarDatosIniciales() {
       let token = localStorage.getItem('gh_token_fletes');
       try {
@@ -355,6 +466,7 @@
         let local = localStorage.getItem('fletes_gm_local');
         fletesData = local ? JSON.parse(local) : [];
       }
+      poblarAniosDisponibles();
       actualizarDashboard();
     }
 
@@ -495,6 +607,7 @@
       let item = fletesData[index];
       if (confirm(`¿Eliminar registro ${item.id || item.fecha}?`)) {
         fletesData.splice(index, 1);
+        poblarAniosDisponibles();
         await sincronizarGitHub();
       }
     }
@@ -548,6 +661,7 @@
         fletesData.push(registro);
       }
 
+      poblarAniosDisponibles();
       let exito = await sincronizarGitHub();
       if (exito) {
         toggleModal('modalNuevoFlete');
@@ -571,7 +685,7 @@
       try {
         let contentEncoded = btoa(unescape(encodeURIComponent(JSON.stringify(fletesData, null, 2))));
         let bodyData = {
-          message: "Actualización GM SpA: Bobcat S130 horómetro y fletes",
+          message: "Actualización GM SpA: control mensual/anual e inversión",
           content: contentEncoded
         };
         if (fileSha) bodyData.sha = fileSha;
@@ -599,13 +713,55 @@
       }
     }
 
+    function obtenerDatosFiltradosPeriodo() {
+      let anio = document.getElementById('filtroAnio').value;
+      let mes = document.getElementById('filtroMes').value;
+
+      return fletesData.filter(item => {
+        if (!item.fecha) return true;
+        let parts = item.fecha.split('-');
+        let itemAnio = parts[0];
+        let itemMes = parts[1];
+
+        if (anio !== 'todos' && itemAnio !== anio) return false;
+        if (mes !== 'todos' && itemMes !== mes) return false;
+        return true;
+      });
+    }
+
     function actualizarDashboard() {
+      // 1. Cálculo de Payback SIEMPRE sobre el histórico acumulado real
+      let gananciaHistoricaTotal = 0;
+      fletesData.forEach(item => {
+        let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
+        let eg = item.egresos || {};
+        let costos = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
+        gananciaHistoricaTotal += (ing - costos);
+      });
+
+      let falta = Math.max(0, inversionInicial - gananciaHistoricaTotal);
+      let pct = inversionInicial > 0 ? Math.min(100, Math.round((Math.max(0, gananciaHistoricaTotal) / inversionInicial) * 100)) : 0;
+
+      document.getElementById('kpiInversionInicial').textContent = `$${inversionInicial.toLocaleString('es-CL')}`;
+      document.getElementById('kpiRecuperado').textContent = `$${Math.max(0, gananciaHistoricaTotal).toLocaleString('es-CL')}`;
+      document.getElementById('kpiFaltaRecuperar').textContent = `$${falta.toLocaleString('es-CL')}`;
+      document.getElementById('barraPayback').style.width = `${pct}%`;
+      document.getElementById('lblPorcentajePayback').textContent = `${pct}%`;
+
+      // 2. KPIs filtrados por Mes / Año
+      let anioSel = document.getElementById('filtroAnio').value;
+      let mesSelEl = document.getElementById('filtroMes');
+      let mesTexto = mesSelEl.value === 'todos' ? '' : mesSelEl.options[mesSelEl.selectedIndex].text;
+      let etiquetaPeriodo = anioSel === 'todos' ? (mesTexto ? `${mesTexto} (Todos los años)` : 'Histórico') : (mesTexto ? `${mesTexto} ${anioSel}` : `Año ${anioSel}`);
+      document.getElementById('lblTituloSaldo').textContent = `Saldo Neto (${etiquetaPeriodo})`;
+
+      let datosPeriodo = obtenerDatosFiltradosPeriodo();
       let totalIngresos = 0, totalEgresos = 0;
       let gananciaFletes = 0, gananciaBobcat = 0;
       let totalHorasBobcat = 0, totalValorHorasBobcat = 0;
       let subservicioTotal = 0, comb = 0, peaj = 0, cond = 0, viat = 0;
 
-      fletesData.forEach(item => {
+      datosPeriodo.forEach(item => {
         let ingServicio = Number(item.ingreso_flete || 0);
         let ingMaterial = Number(item.cobro_material || 0);
         let ingTotalItem = ingServicio + ingMaterial;
@@ -658,7 +814,9 @@
 
     function renderHistorial() {
       let container = document.getElementById('listaFletes');
-      let filtro = document.getElementById('filtroTipo').value;
+      let filtroTipo = document.getElementById('filtroTipo').value;
+      let anio = document.getElementById('filtroAnio').value;
+      let mes = document.getElementById('filtroMes').value;
       container.innerHTML = '';
 
       if (fletesData.length === 0) {
@@ -670,7 +828,14 @@
 
       fletesData.forEach((item, index) => {
         let tipo = item.tipo_servicio || 'flete';
-        if (filtro !== 'todos' && tipo !== filtro) return;
+        if (filtroTipo !== 'todos' && tipo !== filtroTipo) return;
+
+        if (item.fecha) {
+          let parts = item.fecha.split('-');
+          if (anio !== 'todos' && parts[0] !== anio) return;
+          if (mes !== 'todos' && parts[1] !== mes) return;
+        }
+
         hayResultados = true;
 
         let eg = item.egresos || {};
@@ -768,7 +933,7 @@
       });
 
       if (!hayResultados) {
-        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay registros en esta categoría.</p>';
+        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay registros en este período.</p>';
       }
     }
 
