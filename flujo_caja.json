@@ -1,60 +1,108 @@
-[
-  {
-    "id": "FL-9235",
-    "fecha": "2026-10-25",
-    "ingreso_flete": 170000,
-    "egresos": {
-      "combustible": 70000,
-      "peajes": 10000,
-      "conductor": 0,
-      "viaticos": 10000
-    }
-  },
-  {
-    "id": "FL-0552",
-    "fecha": "2026-10-25",
-    "ingreso_flete": 200000,
-    "egresos": {
-      "combustible": 70000,
-      "peajes": 10000,
-      "conductor": 0,
-      "viaticos": 15000
-    }
-  },
-  {
-    "id": "FL-1022",
-    "fecha": "2026-10-29",
-    "ingreso_flete": 100000,
-    "egresos": {
-      "combustible": 40000,
-      "peajes": 5000,
-      "conductor": 0,
-      "viaticos": 10000
-    }
-  },
-  {
-    "id": "BC130-3345",
-    "tipo_servicio": "bobcat",
-    "equipo": "Minicargador Bobcat S130 + Camión Relleno",
-    "fecha": "2026-12-15",
-    "detalle": "Trabajo en lo valle a fernando cortes",
-    "ingreso_flete": 230000,
-    "horometro": {
-      "activo": false,
-      "hora_inicio": 0,
-      "hora_fin": 0,
-      "valor_hora": 26000,
-      "total_horas": 0,
-      "total_valor": 0
+{
+  "version": 2,
+  "equipos": [
+    {
+      "id": "EQ-BC130",
+      "nombre": "Bobcat S130",
+      "tipo": "maquinaria",
+      "tarifa_hora": 26000
     },
-    "cobro_material": 700000,
-    "egresos": {
-      "costo_subservicio": 0,
-      "costo_material": 500000,
-      "combustible": 40000,
-      "peajes": 0,
-      "conductor": 50000,
-      "viaticos": 0
+    {
+      "id": "EQ-CAM01",
+      "nombre": "Camión Flete",
+      "tipo": "camion",
+      "tarifa_hora": 0
     }
-  }
-]
+  ],
+  "movimientos": [
+    {
+      "id": "FL-9235",
+      "fecha": "2026-10-25",
+      "ingreso_flete": 170000,
+      "egresos": {
+        "combustible": 70000,
+        "peajes": 10000,
+        "conductor": 0,
+        "viaticos": 10000
+      },
+      "tipo_movimiento": "flete",
+      "equipo_id": "EQ-CAM01",
+      "estado_pago": "pagado"
+    },
+    {
+      "id": "FL-0552",
+      "fecha": "2026-10-25",
+      "ingreso_flete": 200000,
+      "egresos": {
+        "combustible": 70000,
+        "peajes": 10000,
+        "conductor": 0,
+        "viaticos": 15000
+      },
+      "tipo_movimiento": "flete",
+      "equipo_id": "EQ-CAM01",
+      "estado_pago": "pagado"
+    },
+    {
+      "id": "FL-1022",
+      "fecha": "2026-10-29",
+      "ingreso_flete": 100000,
+      "egresos": {
+        "combustible": 40000,
+        "peajes": 5000,
+        "conductor": 0,
+        "viaticos": 10000
+      },
+      "tipo_movimiento": "flete",
+      "equipo_id": "EQ-CAM01",
+      "estado_pago": "pagado"
+    },
+    {
+      "id": "BC130-3345",
+      "tipo_servicio": "bobcat",
+      "equipo": "Minicargador Bobcat S130 + Camión Relleno",
+      "fecha": "2026-12-15",
+      "detalle": "Trabajo en lo valle a fernando cortes",
+      "ingreso_flete": 230000,
+      "horometro": {
+        "activo": false,
+        "hora_inicio": 0,
+        "hora_fin": 0,
+        "valor_hora": 26000,
+        "total_horas": 0,
+        "total_valor": 0
+      },
+      "cobro_material": 700000,
+      "egresos": {
+        "costo_subservicio": 0,
+        "costo_material": 500000,
+        "combustible": 40000,
+        "peajes": 0,
+        "conductor": 50000,
+        "viaticos": 0
+      },
+      "tipo_movimiento": "maquinaria",
+      "equipo_id": "EQ-BC130",
+      "estado_pago": "pagado"
+    },
+    {
+      "id": "INV-2460",
+      "tipo_movimiento": "inversion",
+      "equipo_id": "EQ-BC130",
+      "fecha": "2026-12-07",
+      "detalle": "Compra bobcat s130",
+      "estado_pago": "pagado",
+      "ingreso_flete": 1050000,
+      "cobro_material": 0,
+      "horometro": {
+        "activo": false,
+        "hora_inicio": 0,
+        "hora_fin": 0,
+        "valor_hora": 26000,
+        "total_horas": 0,
+        "total_valor": 0
+      },
+      "egresos": {}
+    }
+  ]
+}
