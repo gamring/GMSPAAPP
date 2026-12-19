@@ -92,7 +92,7 @@
       "fecha": "2026-12-07",
       "detalle": "Compra bobcat s130",
       "estado_pago": "pagado",
-      "ingreso_flete": 1050000,
+      "ingreso_flete": 10500000,
       "cobro_material": 0,
       "horometro": {
         "activo": false,
