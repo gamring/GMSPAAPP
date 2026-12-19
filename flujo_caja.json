@@ -103,6 +103,32 @@
         "total_valor": 0
       },
       "egresos": {}
+    },
+    {
+      "id": "MQ-6026",
+      "tipo_movimiento": "maquinaria",
+      "equipo_id": "EQ-BC130",
+      "fecha": "2026-12-20",
+      "detalle": "Estacionamiento Quintay",
+      "estado_pago": "pendiente",
+      "ingreso_flete": 200000,
+      "cobro_material": 0,
+      "horometro": {
+        "activo": false,
+        "hora_inicio": 0,
+        "hora_fin": 0,
+        "valor_hora": 26000,
+        "total_horas": 0,
+        "total_valor": 0
+      },
+      "egresos": {
+        "costo_subservicio": 0,
+        "costo_material": 0,
+        "combustible": 70000,
+        "peajes": 0,
+        "conductor": 0,
+        "viaticos": 15000
+      }
     }
   ]
 }
