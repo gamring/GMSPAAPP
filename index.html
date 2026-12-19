@@ -14,10 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   
   <style>
-    body {
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    body { -webkit-tap-highlight-color: transparent; user-select: none; }
     .pb-safe { padding-bottom: env(safe-area-inset-bottom, 20px); }
     .pt-safe { padding-top: env(safe-area-inset-top, 20px); }
     .touch-btn { touch-action: manipulation; }
@@ -27,25 +24,25 @@
 
   <!-- Header -->
   <header class="bg-slate-900/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50 pt-safe">
-    <div class="px-4 py-3 flex items-center justify-between">
+    <div class="px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-2">
         <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-500/30">
           🚛
         </div>
         <div>
           <h1 class="text-base font-bold leading-none">GM SpA</h1>
-          <p class="text-xs text-slate-400 mt-0.5">Flujo de Caja, Equipos & Inversión</p>
+          <p class="text-[10px] text-slate-400 mt-0.5">Flujo de Caja v2 • Equipos & Inversión</p>
         </div>
       </div>
-      <div class="flex items-center space-x-2">
-        <button onclick="toggleModal('modalInversion')" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-[11px] font-semibold rounded-full border border-slate-700 text-amber-400 transition">
-          💰 Inversión
+      <div class="flex items-center space-x-1.5">
+        <button onclick="abrirModalEquipos()" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold rounded-full border border-slate-700 text-amber-400 transition">
+          🚜 Equipos
         </button>
-        <button onclick="toggleModal('modalToken')" class="touch-btn p-2 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 rounded-full border border-slate-700 text-slate-300 transition">
+        <button onclick="exportarCSV()" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold rounded-full border border-slate-700 text-emerald-400 transition">
+          📊 CSV
+        </button>
+        <button onclick="toggleModal('modalToken')" class="touch-btn p-2 bg-slate-800 hover:bg-slate-700 rounded-full border border-slate-700 text-slate-300 transition">
           ⚙️
-        </button>
-        <button onclick="toggleModal('modalScriptable')" class="touch-btn px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-[11px] font-semibold rounded-full border border-slate-700 text-indigo-400 transition">
-          Widget
         </button>
       </div>
     </div>
@@ -59,10 +56,10 @@
       <button onclick="toggleModal('modalToken')" class="touch-btn underline font-bold ml-2">Configurar</button>
     </div>
 
-    <!-- Control de Periodo: Mensual / Anual / Histórico -->
+    <!-- Filtro de Período -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-md">
       <div class="flex items-center space-x-2 flex-1">
-        <span class="text-xs font-semibold text-slate-400">📅 Período:</span>
+        <span class="text-xs font-semibold text-slate-400">📅</span>
         <select id="filtroAnio" onchange="actualizarDashboard()" class="bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-100 rounded-lg px-2 py-1.5 focus:outline-none focus:border-indigo-500">
           <option value="todos">Todos los años</option>
         </select>
@@ -82,21 +79,24 @@
           <option value="12">Diciembre</option>
         </select>
       </div>
+      <button onclick="cargarDatosIniciales(true)" class="touch-btn px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-[11px] font-semibold text-slate-200">
+        🔄 Actualizar
+      </button>
     </div>
 
-    <!-- Bloque Inversión Inicial (Payback / Momento 0) -->
+    <!-- Bloque Inversión Inicial y Payback (Sincronizado en GitHub) -->
     <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-md space-y-2.5">
       <div class="flex justify-between items-center">
-        <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">🏗️ Recuperación de Inversión Inicial</span>
-        <button onclick="toggleModal('modalInversion')" class="text-[10px] underline text-slate-400 hover:text-slate-200">Editar monto</button>
+        <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">🏗️ Capital Invertido & Recuperación (Payback)</span>
+        <button onclick="abrirModalNuevo('inversion')" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">+ Registrar Inversión</button>
       </div>
       <div class="grid grid-cols-3 gap-2 text-center">
         <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
           <span class="text-[9px] text-slate-400 block uppercase">Inversión (t=0)</span>
-          <span class="text-xs font-bold text-slate-100" id="kpiInversionInicial">$0</span>
+          <span class="text-xs font-bold text-slate-100" id="kpiInversionTotal">$0</span>
         </div>
         <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
-          <span class="text-[9px] text-slate-400 block uppercase">Recuperado</span>
+          <span class="text-[9px] text-slate-400 block uppercase">Caja Recuperada</span>
           <span class="text-xs font-bold text-emerald-400" id="kpiRecuperado">$0</span>
         </div>
         <div class="bg-slate-950/60 p-2 rounded-xl border border-slate-800">
@@ -108,105 +108,132 @@
         <div id="barraPayback" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
       </div>
       <div class="flex justify-between text-[10px] text-slate-400">
-        <span>Progreso Payback (Acumulado Histórico)</span>
+        <span>Basado en Flujo Neto Real Cobrado (Histórico)</span>
         <strong class="text-emerald-400" id="lblPorcentajePayback">0%</strong>
       </div>
     </div>
 
-    <!-- KPIs del Período Seleccionado -->
+    <!-- KPIs del Período -->
     <div class="grid grid-cols-2 gap-3">
-      <!-- Saldo Neto del Periodo -->
-      <div class="col-span-2 bg-gradient-to-br from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-5 shadow-xl">
-        <span class="text-xs font-medium text-slate-400 uppercase tracking-wider" id="lblTituloSaldo">Saldo Neto (Histórico)</span>
-        <div class="text-3xl font-extrabold text-emerald-400 mt-1" id="kpiSaldoNeto">$0</div>
+      <div class="col-span-2 bg-gradient-to-br from-slate-900 to-slate-900/90 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider" id="lblTituloSaldo">Saldo Neto Real en Caja</span>
+            <div class="text-3xl font-extrabold text-emerald-400 mt-1" id="kpiSaldoNeto">$0</div>
+          </div>
+          <div class="text-right">
+            <span class="text-[10px] text-amber-400 uppercase block font-semibold">Por Cobrar</span>
+            <span class="text-sm font-bold text-amber-300" id="kpiPorCobrar">$0</span>
+          </div>
+        </div>
         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-800/80 text-xs">
-          <span class="text-slate-400">Cobrado: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
-          <span class="text-slate-400">Costos/Egresos: <strong class="text-rose-400" id="kpiEgresos">$0</strong></span>
+          <span class="text-slate-400">Ingresos Pagados: <strong class="text-emerald-400" id="kpiIngresos">$0</strong></span>
+          <span class="text-slate-400">Egresos/Gastos: <strong class="text-rose-400" id="kpiEgresos">$0</strong></span>
         </div>
       </div>
 
-      <!-- Ganancia Fletes -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
-        <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">🚛 Ganancia Fletes</span>
-        <div class="text-lg font-bold text-indigo-400 mt-0.5" id="kpiGananciaFletes">$0</div>
-        <span class="text-[10px] text-slate-500 mt-1 block">Margen neto transporte</span>
+        <span class="text-[10px] font-semibold text-indigo-400 uppercase tracking-wider">🚛 Fletes / Transporte</span>
+        <div class="text-lg font-bold text-indigo-300 mt-0.5" id="kpiGananciaFletes">$0</div>
+        <span class="text-[10px] text-slate-500 mt-1 block">Ganancia neta</span>
       </div>
 
-      <!-- Ganancia Bobcat + Subcontratos -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
-        <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">🚜 Faenas Bobcat/Relleno</span>
-        <div class="text-lg font-bold text-amber-400 mt-0.5" id="kpiGananciaBobcat">$0</div>
-        <span class="text-[10px] text-slate-500 mt-1 block">Margen neto equipo/mat.</span>
+        <span class="text-[10px] font-semibold text-amber-400 uppercase tracking-wider">🚜 Maquinaria / Faenas</span>
+        <div class="text-lg font-bold text-amber-300 mt-0.5" id="kpiGananciaMaquinaria">$0</div>
+        <span class="text-[10px] text-slate-500 mt-1 block">Ganancia neta</span>
       </div>
 
-      <!-- KPI Uso Horómetro Bobcat S130 -->
-      <div class="col-span-2 bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 shadow-md flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">⏱️ Uso por Hora Bobcat S130 ($26.000/h)</span>
-          <div class="text-xl font-extrabold text-slate-100 mt-0.5" id="kpiValorHorasBobcat">$0</div>
-          <span class="text-[10px] text-slate-400 mt-0.5 block">Total facturado por hora en el período</span>
-        </div>
-        <div class="text-right bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-xl">
-          <span class="text-[9px] text-amber-300 uppercase block">Horas Período</span>
-          <span class="text-base font-extrabold text-amber-400" id="kpiTotalHorasBobcat">0.0 hrs</span>
-        </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 shadow-md">
+        <span class="text-[10px] font-semibold text-rose-400 uppercase tracking-wider">🔧 Gastos Fijos / Mant.</span>
+        <div class="text-lg font-bold text-rose-400 mt-0.5" id="kpiGastosFijos">$0</div>
+        <span class="text-[10px] text-slate-500 mt-1 block">No asociados a flete</span>
+      </div>
+
+      <div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-3.5 shadow-md">
+        <span class="text-[10px] font-bold text-amber-400 uppercase tracking-wider">⏱️ Horas Maquinaria</span>
+        <div class="text-lg font-bold text-slate-100 mt-0.5" id="kpiTotalHoras">0.0 hrs</div>
+        <span class="text-[10px] text-amber-300 mt-1 block" id="kpiValorHoras">$0 facturado</span>
       </div>
     </div>
 
     <!-- Gráfico -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
-      <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Distribución de Costos y Ganancias</h2>
-      <div class="h-48 relative">
+      <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">Distribución de Egresos y Margen</h2>
+      <div class="h-44 relative">
         <canvas id="chartFlujo"></canvas>
       </div>
     </div>
 
-    <!-- Acciones -->
-    <div class="grid grid-cols-2 gap-3">
-      <button onclick="abrirModalNuevo('flete')" class="touch-btn w-full py-3 px-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 font-semibold text-xs rounded-xl shadow-lg shadow-indigo-600/20 flex items-center justify-center space-x-1.5 transition">
-        <span>+ Nuevo Flete</span>
+    <!-- Botones de Acción Rápida -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <button onclick="abrirModalNuevo('flete')" class="touch-btn py-2.5 px-3 bg-indigo-600 hover:bg-indigo-500 font-semibold text-xs rounded-xl shadow-lg shadow-indigo-600/20 transition">
+        + Nuevo Flete
       </button>
-      <button onclick="abrirModalNuevo('bobcat')" class="touch-btn w-full py-3 px-3 bg-amber-600 hover:bg-amber-500 active:bg-amber-700 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-amber-600/20 flex items-center justify-center space-x-1.5 transition">
-        <span>+ Bobcat / Relleno</span>
+      <button onclick="abrirModalNuevo('maquinaria')" class="touch-btn py-2.5 px-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-amber-600/20 transition">
+        + Faena / Maquinaria
+      </button>
+      <button onclick="abrirModalNuevo('gasto_fijo')" class="touch-btn py-2.5 px-3 bg-rose-600/90 hover:bg-rose-500 text-white font-semibold text-xs rounded-xl transition">
+        + Gasto Fijo / Mant.
+      </button>
+      <button onclick="abrirModalNuevo('inversion')" class="touch-btn py-2.5 px-3 bg-emerald-600/90 hover:bg-emerald-500 text-white font-semibold text-xs rounded-xl transition">
+        + Inversión (t=0)
       </button>
     </div>
 
-    <button onclick="sincronizarGitHub()" class="touch-btn w-full py-2.5 px-4 bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 font-semibold text-xs rounded-xl border border-slate-700 flex items-center justify-center space-x-2 transition" id="btnSync">
-      <span>🔄 Sincronizar con GitHub</span>
-    </button>
-
-    <!-- Historial Independiente -->
+    <!-- Historial -->
     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-md">
       <div class="flex justify-between items-center mb-3">
-        <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Operaciones del Período</h2>
+        <h2 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Movimientos del Período</h2>
         <select id="filtroTipo" onchange="renderHistorial()" class="bg-slate-800 border border-slate-700 text-[11px] text-slate-200 rounded-lg px-2 py-1 focus:outline-none">
           <option value="todos">Todos</option>
-          <option value="flete">Solo Fletes</option>
-          <option value="bobcat">Bobcat S130 + Relleno</option>
+          <option value="flete">Fletes</option>
+          <option value="maquinaria">Maquinaria / Relleno</option>
+          <option value="gasto_fijo">Gastos Fijos / Mant.</option>
+          <option value="inversion">Inversiones</option>
         </select>
       </div>
-      <div id="listaFletes" class="space-y-3 max-h-96 overflow-y-auto pr-1">
-        <!-- Lista de tarjetas individuales -->
-      </div>
+      <div id="listaMovimientos" class="space-y-3 max-h-96 overflow-y-auto pr-1"></div>
     </div>
 
   </main>
 
-  <!-- MODAL: Inversión Inicial -->
-  <div id="modalInversion" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 space-y-4">
+  <!-- MODAL: Gestión de Equipos / Maquinaria -->
+  <div id="modalEquipos" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-md rounded-2xl p-5 space-y-4 max-h-[88vh] flex flex-col">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 class="text-sm font-bold text-slate-100">💰 Configurar Inversión Inicial (t=0)</h3>
-        <button onclick="toggleModal('modalInversion')" class="touch-btn text-slate-400 hover:text-slate-200">✕</button>
+        <h3 class="text-sm font-bold text-slate-100">🚜 Equipos y Maquinaria</h3>
+        <button onclick="toggleModal('modalEquipos')" class="touch-btn text-slate-400 hover:text-slate-200">✕</button>
       </div>
-      <p class="text-[11px] text-slate-400">Ingresa el capital total invertido (compra de Bobcat, camión, trámites SpA, capital de trabajo). Se guarda en tu navegador y sincroniza para calcular tu recuperación real.</p>
-      <div>
-        <label class="text-xs text-slate-300 block mb-1">Monto Total Inversión Inicial ($)</label>
-        <input type="number" id="inputInversion" placeholder="Ej: 15000000" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-400 font-bold focus:outline-none focus:border-emerald-500">
-      </div>
-      <button onclick="guardarInversionInicial()" class="touch-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition">
-        Guardar Inversión Inicial
-      </button>
+      
+      <form onsubmit="guardarEquipo(event)" class="space-y-2.5 bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+        <input type="hidden" id="editEquipoId" value="">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Nombre Equipo</label>
+            <input type="text" id="eq_nombre" required placeholder="Ej: Bobcat S130" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Tipo</label>
+            <select id="eq_tipo" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none">
+              <option value="maquinaria">Maquinaria</option>
+              <option value="camion">Camión / Flete</option>
+              <option value="subcontratado">Subcontratado</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 items-end">
+          <div>
+            <label class="text-[10px] text-slate-400 block mb-1">Tarifa Hora Default ($)</label>
+            <input type="number" id="eq_tarifa" placeholder="26000" value="0" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-amber-400 font-bold focus:outline-none">
+          </div>
+          <button type="submit" id="btnGuardarEquipo" class="touch-btn w-full py-1.5 bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs rounded-lg transition">
+            + Agregar Equipo
+          </button>
+        </div>
+      </form>
+
+      <div id="listaEquiposUI" class="space-y-2 overflow-y-auto flex-1 pr-1"></div>
     </div>
   </div>
 
@@ -218,7 +245,7 @@
         <button onclick="toggleModal('modalToken')" class="touch-btn text-slate-400 hover:text-slate-200">✕</button>
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">GitHub Personal Token</label>
+        <label class="text-xs text-slate-400 block mb-1">GitHub Personal Access Token</label>
         <input type="password" id="inputToken" placeholder="ghp_xxxxxxxxxxxx" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500 font-mono">
       </div>
       <button onclick="guardarToken()" class="touch-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition">
@@ -227,24 +254,31 @@
     </div>
   </div>
 
-  <!-- MODAL: Formulario -->
-  <div id="modalNuevoFlete" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center hidden">
+  <!-- MODAL: Formulario Movimiento (Flete / Maquinaria / Gasto Fijo / Inversión) -->
+  <div id="modalMovimiento" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center hidden">
     <div class="bg-slate-900 border-t sm:border border-slate-800 w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 max-h-[92vh] overflow-y-auto pb-safe">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-slate-100" id="modalTitulo">Registrar Operación</h3>
-        <button onclick="toggleModal('modalNuevoFlete')" class="touch-btn text-slate-400 hover:text-slate-200 p-1">✕</button>
+        <h3 class="text-base font-bold text-slate-100" id="modalTitulo">Registrar Movimiento</h3>
+        <button onclick="toggleModal('modalMovimiento')" class="touch-btn text-slate-400 hover:text-slate-200 p-1">✕</button>
       </div>
 
-      <form id="formFlete" onsubmit="guardarFlete(event)" class="space-y-3">
+      <form id="formMovimiento" onsubmit="guardarMovimiento(event)" class="space-y-3">
         <input type="hidden" id="editIndex" value="-1">
 
-        <!-- Selector Tipo de Servicio -->
-        <div>
-          <label class="text-xs text-slate-400 block mb-1">Tipo de Operación</label>
-          <select id="tipo_servicio" onchange="actualizarCamposFormulario()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-slate-100 focus:outline-none focus:border-indigo-500">
-            <option value="flete">🚛 Flete / Transporte</option>
-            <option value="bobcat">🚜 Bobcat S130 + Subcontrato Camión Relleno</option>
-          </select>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Categoría</label>
+            <select id="tipo_movimiento" onchange="actualizarCamposFormulario()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs font-semibold text-slate-100 focus:outline-none focus:border-indigo-500">
+              <option value="flete">🚛 Flete / Transporte</option>
+              <option value="maquinaria">🚜 Faena Maquinaria / Relleno</option>
+              <option value="gasto_fijo">🔧 Gasto Fijo / Mantención</option>
+              <option value="inversion">💰 Inversión Inicial (t=0)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-slate-400 block mb-1">Equipo Asociado</label>
+            <select id="equipo_id" onchange="alCambiarEquipo()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-indigo-500"></select>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -253,30 +287,37 @@
             <input type="date" id="fecha" required class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
           </div>
           <div>
-            <label class="text-xs text-slate-400 block mb-1" id="lblIngreso">Ingreso Flete ($)</label>
-            <input type="number" id="ingreso_flete" placeholder="0" required oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+            <label class="text-xs text-slate-400 block mb-1" id="lblMontoPrincipal">Ingreso Flete ($)</label>
+            <input type="number" id="monto_principal" placeholder="0" required oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
           </div>
         </div>
 
-        <!-- Campo Descripción / Cliente -->
         <div>
-          <label class="text-xs text-slate-400 block mb-1">Detalle / Cliente / Obra</label>
-          <input type="text" id="detalle" placeholder="Ej: Nivelación terreno + 3 camionadas estabilizado" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+          <label class="text-xs text-slate-400 block mb-1">Detalle / Cliente / Concepto</label>
+          <input type="text" id="detalle" required placeholder="Ej: Obra Curauma / Cambio de filtros" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
         </div>
 
-        <!-- Bloque Exclusivo Bobcat S130 + Horómetro + Subcontrato Camión con Relleno -->
-        <div id="bloqueSubservicio" class="hidden border border-amber-500/30 bg-amber-500/5 p-3.5 rounded-xl space-y-3">
+        <!-- Estado de Pago (solo para ingresos operativos) -->
+        <div id="bloqueEstadoPago" class="flex items-center justify-between bg-slate-950/60 p-2.5 rounded-xl border border-slate-800">
+          <span class="text-xs text-slate-300 font-semibold">Estado de Cobro al Cliente:</span>
+          <select id="estado_pago" class="bg-slate-800 border border-slate-700 text-xs font-bold rounded-lg px-2.5 py-1 text-emerald-400 focus:outline-none">
+            <option value="pagado">✅ Pagado (En Caja)</option>
+            <option value="pendiente">⏳ Pendiente de Cobro</option>
+          </select>
+        </div>
+
+        <!-- Bloque Horómetro + Subcontrato Relleno -->
+        <div id="bloqueMaquinaria" class="hidden border border-amber-500/30 bg-amber-500/5 p-3.5 rounded-xl space-y-3">
           <div class="flex justify-between items-center border-b border-amber-500/20 pb-1.5">
-            <span class="text-xs font-bold text-amber-400">🚜 Desglose Equipo & Subcontrato</span>
-            <span class="text-xs font-extrabold text-emerald-400" id="previewGananciaBobcat">Ganancia: $0</span>
+            <span class="text-xs font-bold text-amber-400">🚜 Horómetro & Subcontratos</span>
+            <span class="text-xs font-extrabold text-emerald-400" id="previewGanancia">Ganancia: $0</span>
           </div>
 
-          <!-- Interruptor 1-Click: Cobro por Hora Bobcat S130 -->
           <div class="bg-slate-900/90 p-2.5 rounded-lg border border-amber-500/30 space-y-2.5">
             <label class="flex items-center justify-between cursor-pointer touch-btn">
               <div class="flex items-center space-x-2">
                 <input type="checkbox" id="cobrar_por_hora" onchange="toggleCobroHoras()" class="w-4 h-4 accent-amber-500 rounded cursor-pointer">
-                <span class="text-xs font-bold text-amber-300">⏱️ Cobrar Bobcat por Horas ($26.000/h)</span>
+                <span class="text-xs font-bold text-amber-300">⏱️ Cobrar por Horas</span>
               </div>
               <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold" id="badgeHoras">Inactivo</span>
             </label>
@@ -285,15 +326,15 @@
               <div class="grid grid-cols-3 gap-2">
                 <div>
                   <label class="text-[10px] text-slate-400 block mb-1">Hora Inicio</label>
-                  <input type="number" step="0.1" id="hora_inicio" placeholder="0.0" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                  <input type="number" step="0.1" id="hora_inicio" placeholder="0.0" oninput="calcularHoras()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100">
                 </div>
                 <div>
                   <label class="text-[10px] text-slate-400 block mb-1">Hora Fin</label>
-                  <input type="number" step="0.1" id="hora_fin" placeholder="0.0" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+                  <input type="number" step="0.1" id="hora_fin" placeholder="0.0" oninput="calcularHoras()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100">
                 </div>
                 <div>
                   <label class="text-[10px] text-slate-400 block mb-1">Valor Hora ($)</label>
-                  <input type="number" id="valor_hora" value="26000" oninput="calcularHorasBobcat()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-400 font-bold focus:outline-none focus:border-amber-400">
+                  <input type="number" id="valor_hora" value="26000" oninput="calcularHoras()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-amber-400 font-bold">
                 </div>
               </div>
               <div class="flex justify-between items-center bg-slate-950/80 px-2.5 py-1.5 rounded-lg text-[11px]">
@@ -302,73 +343,57 @@
               </div>
             </div>
           </div>
-          
-          <!-- Subcontrato Camión con Material de Relleno -->
+
           <div class="bg-slate-900/70 p-2.5 rounded-lg border border-slate-800 space-y-2">
             <div class="flex justify-between items-center">
-              <span class="text-[11px] font-bold text-sky-400">🚛 Camión + Material Relleno</span>
-              <span class="text-[10px] font-semibold text-emerald-400" id="previewMargenMaterial">Extra ganado: $0</span>
+              <span class="text-[11px] font-bold text-sky-400">🚛 Subcontrato Camión + Material</span>
+              <span class="text-[10px] font-semibold text-emerald-400" id="previewMargenMaterial">Extra: $0</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="text-[10px] text-slate-400 block mb-1">Costo Subcontrato ($)</label>
-                <input type="number" id="costo_material" placeholder="Lo que pagas" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-500">
+                <input type="number" id="costo_material" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
               </div>
               <div>
-                <label class="text-[10px] text-slate-400 block mb-1">Cobro a Cliente ($)</label>
-                <input type="number" id="cobro_material" placeholder="Costo + tu extra" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-400">
+                <label class="text-[10px] text-slate-400 block mb-1">Cobro Cliente ($)</label>
+                <input type="number" id="cobro_material" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-emerald-500/40 rounded-lg px-2.5 py-1.5 text-xs text-slate-100">
               </div>
             </div>
           </div>
 
-          <!-- Costo Subservicio Bobcat S130 -->
           <div>
-            <label class="text-[11px] text-slate-300 block mb-1">Costo Contrato Bobcat S130 ($ si aplica arriendo)</label>
-            <input type="number" id="costo_subservicio" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-amber-400">
+            <label class="text-[11px] text-slate-300 block mb-1">Costo Contrato Equipo ($ si es subarriendo)</label>
+            <input type="number" id="costo_subservicio" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-amber-500/40 rounded-xl px-3 py-1.5 text-xs text-slate-100">
           </div>
         </div>
 
-        <!-- Egresos Operativos -->
-        <div class="border-t border-slate-800 pt-3">
-          <span class="text-xs font-semibold text-indigo-400 block mb-2" id="lblEgresosTitulo">Egresos Operativos ($)</span>
+        <!-- Egresos Operativos Variables -->
+        <div id="bloqueEgresos" class="border-t border-slate-800 pt-3">
+          <span class="text-xs font-semibold text-indigo-400 block mb-2">Egresos Operativos de esta Orden ($)</span>
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">Combustible</label>
-              <input type="number" id="combustible" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <input type="number" id="combustible" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100">
             </div>
             <div>
-              <label class="text-[11px] text-slate-400 block mb-1" id="lblPeajes">Peajes</label>
-              <input type="number" id="peajes" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <label class="text-[11px] text-slate-400 block mb-1" id="lblPeajes">Peajes / Traslado</label>
+              <input type="number" id="peajes" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100">
             </div>
             <div>
-              <label class="text-[11px] text-slate-400 block mb-1" id="lblConductor">Pago Conductor</label>
-              <input type="number" id="conductor" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <label class="text-[11px] text-slate-400 block mb-1" id="lblConductor">Conductor / Operador</label>
+              <input type="number" id="conductor" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100">
             </div>
             <div>
               <label class="text-[11px] text-slate-400 block mb-1">Viáticos / Otros</label>
-              <input type="number" id="viaticos" placeholder="0" oninput="calcularVistaPreviaGanancia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+              <input type="number" id="viaticos" placeholder="0" oninput="calcularVistaPrevia()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm text-slate-100">
             </div>
           </div>
         </div>
 
-        <button type="submit" id="btnGuardar" class="touch-btn w-full py-3 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-bold text-sm rounded-xl shadow-lg shadow-indigo-600/30 mt-2 transition">
-          Guardar Registro
+        <button type="submit" id="btnGuardar" class="touch-btn w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm rounded-xl shadow-lg mt-2 transition">
+          Guardar y Sincronizar
         </button>
       </form>
-    </div>
-  </div>
-
-  <!-- MODAL: Widget -->
-  <div id="modalScriptable" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 w-full max-w-lg rounded-2xl p-5 space-y-3 max-h-[85vh] flex flex-col">
-      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-        <h3 class="text-sm font-bold text-slate-100">Código para Scriptable (iOS)</h3>
-        <button onclick="toggleModal('modalScriptable')" class="touch-btn text-slate-400 hover:text-slate-200">✕</button>
-      </div>
-      <pre class="bg-slate-950 border border-slate-800 text-emerald-400 p-3 rounded-xl text-[11px] font-mono overflow-x-auto flex-1 select-all" id="codeScriptable"></pre>
-      <button onclick="copiarScriptable()" class="touch-btn w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs rounded-xl transition">
-        Copiar Código al Portapapeles
-      </button>
     </div>
   </div>
 
@@ -376,20 +401,21 @@
     const OWNER = "gamring";
     const REPO = "GMSPAAPP";
     const PATH = "flujo_caja.json";
-    const RAW_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${PATH}`;
     const API_URL = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
 
-    let fletesData = [];
+    const EQUIPOS_DEFAULT = [
+      { id: "EQ-BC130", nombre: "Bobcat S130", tipo: "maquinaria", tarifa_hora: 26000 },
+      { id: "EQ-CAM01", nombre: "Camión Flete", tipo: "camion", tarifa_hora: 0 }
+    ];
+
+    let db = { version: 2, equipos: [...EQUIPOS_DEFAULT], movimientos: [] };
     let fileSha = "";
     let chartInstance = null;
-    let inversionInicial = Number(localStorage.getItem('gmspa_inversion_inicial') || 0);
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById('fecha').valueAsDate = new Date();
-      document.getElementById('inputInversion').value = inversionInicial > 0 ? inversionInicial : '';
       verificarTokenUI();
-      cargarDatosIniciales();
-      generarTextoScriptable();
+      cargarDatosIniciales(false);
     });
 
     function verificarTokenUI() {
@@ -410,282 +436,81 @@
         verificarTokenUI();
         toggleModal('modalToken');
         alert("¡Token guardado con éxito!");
-        cargarDatosIniciales();
+        cargarDatosIniciales(true);
       }
     }
 
-    function guardarInversionInicial() {
-      let val = Number(document.getElementById('inputInversion').value || 0);
-      inversionInicial = val;
-      localStorage.setItem('gmspa_inversion_inicial', String(val));
-      toggleModal('modalInversion');
-      actualizarDashboard();
-    }
-
-    function poblarAniosDisponibles() {
-      let select = document.getElementById('filtroAnio');
-      let actual = select.value;
-      let anios = new Set();
-      let anioActual = new Date().getFullYear().toString();
-      anios.add(anioActual);
-
-      fletesData.forEach(item => {
-        if (item.fecha && item.fecha.length >= 4) {
-          anios.add(item.fecha.substring(0, 4));
-        }
-      });
-
-      select.innerHTML = '<option value="todos">Todos los años</option>';
-      Array.from(anios).sort((a, b) => b.localeCompare(a)).forEach(anio => {
-        let opt = document.createElement('option');
-        opt.value = anio;
-        opt.textContent = anio;
-        select.appendChild(opt);
-      });
-
-      if ([...anios, 'todos'].includes(actual)) {
-        select.value = actual;
+    // Migración automática si el JSON es formato v1 (array plano)
+    function normalizarDB(raw) {
+      if (Array.isArray(raw)) {
+        return {
+          version: 2,
+          equipos: [...EQUIPOS_DEFAULT],
+          movimientos: raw.map(item => {
+            let tipoNorm = item.tipo_servicio === 'bobcat' ? 'maquinaria' : (item.tipo_servicio || 'flete');
+            return {
+              ...item,
+              tipo_movimiento: tipoNorm,
+              equipo_id: item.equipo_id || (tipoNorm === 'maquinaria' ? 'EQ-BC130' : 'EQ-CAM01'),
+              estado_pago: item.estado_pago || 'pagado'
+            };
+          })
+        };
       }
+      return {
+        version: 2,
+        equipos: Array.isArray(raw.equipos) && raw.equipos.length ? raw.equipos : [...EQUIPOS_DEFAULT],
+        movimientos: Array.isArray(raw.movimientos) ? raw.movimientos : []
+      };
     }
 
-    async function cargarDatosIniciales() {
+    async function cargarDatosIniciales(mostrarAviso = false) {
       let token = localStorage.getItem('gh_token_fletes');
       try {
         let headers = token ? { "Authorization": `token ${token}` } : {};
-        let res = await fetch(API_URL, { headers });
+        let res = await fetch(API_URL + `?t=${Date.now()}`, { headers });
         if (res.ok) {
           let resJson = await res.json();
           fileSha = resJson.sha;
           let content = decodeURIComponent(escape(atob(resJson.content)));
-          fletesData = JSON.parse(content);
-          localStorage.setItem('fletes_gm_local', JSON.stringify(fletesData));
+          db = normalizarDB(JSON.parse(content));
+          localStorage.setItem('gmspa_db_v2', JSON.stringify(db));
+          if (mostrarAviso) alert("Datos sincronizados desde GitHub.");
         } else {
           throw new Error();
         }
       } catch (e) {
-        let local = localStorage.getItem('fletes_gm_local');
-        fletesData = local ? JSON.parse(local) : [];
+        let local = localStorage.getItem('gmspa_db_v2') || localStorage.getItem('fletes_gm_local');
+        if (local) db = normalizarDB(JSON.parse(local));
       }
+      poblarSelectEquipos();
       poblarAniosDisponibles();
       actualizarDashboard();
-    }
-
-    function toggleCobroHoras() {
-      let activo = document.getElementById('cobrar_por_hora').checked;
-      let campos = document.getElementById('camposHorometro');
-      let badge = document.getElementById('badgeHoras');
-      let inputIngreso = document.getElementById('ingreso_flete');
-
-      if (activo) {
-        campos.classList.remove('hidden');
-        badge.textContent = "Incluido";
-        badge.className = "text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30";
-        inputIngreso.readOnly = true;
-        inputIngreso.classList.add('opacity-75', 'bg-slate-900');
-        calcularHorasBobcat();
-      } else {
-        campos.classList.add('hidden');
-        badge.textContent = "Inactivo";
-        badge.className = "text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold";
-        inputIngreso.readOnly = false;
-        inputIngreso.classList.remove('opacity-75', 'bg-slate-900');
-        calcularVistaPreviaGanancia();
-      }
-    }
-
-    function calcularHorasBobcat() {
-      let activo = document.getElementById('cobrar_por_hora').checked;
-      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
-      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
-      let valHora = parseFloat(document.getElementById('valor_hora').value || 26000);
-
-      let totalHoras = hFin > hIni ? (hFin - hIni) : 0;
-      let totalValor = Math.round(totalHoras * valHora);
-
-      document.getElementById('lblTotalHorasCalc').textContent = `${totalHoras.toFixed(1)} hrs`;
-      document.getElementById('lblTotalValorHoras').textContent = `$${totalValor.toLocaleString('es-CL')}`;
-
-      if (activo) {
-        document.getElementById('ingreso_flete').value = totalValor;
-      }
-      calcularVistaPreviaGanancia();
-    }
-
-    function actualizarCamposFormulario() {
-      let tipo = document.getElementById('tipo_servicio').value;
-      let bloqueSub = document.getElementById('bloqueSubservicio');
-      let lblIngreso = document.getElementById('lblIngreso');
-      let lblConductor = document.getElementById('lblConductor');
-      let lblPeajes = document.getElementById('lblPeajes');
-      let lblEgresosTitulo = document.getElementById('lblEgresosTitulo');
-
-      if (tipo === 'bobcat') {
-        bloqueSub.classList.remove('hidden');
-        lblIngreso.textContent = "Cobro Servicio Bobcat ($)";
-        lblConductor.textContent = "Operador Bobcat";
-        lblPeajes.textContent = "Traslado / Cama Baja";
-        lblEgresosTitulo.textContent = "Gastos Operativos de Faena ($)";
-        toggleCobroHoras();
-      } else {
-        bloqueSub.classList.add('hidden');
-        document.getElementById('cobrar_por_hora').checked = false;
-        toggleCobroHoras();
-        lblIngreso.textContent = "Ingreso Flete ($)";
-        lblConductor.textContent = "Pago Conductor";
-        lblPeajes.textContent = "Peajes";
-        lblEgresosTitulo.textContent = "Egresos Operativos ($)";
-      }
-      calcularVistaPreviaGanancia();
-    }
-
-    function calcularVistaPreviaGanancia() {
-      let ingresoBobcat = Number(document.getElementById('ingreso_flete').value || 0);
-      let cobroMat = Number(document.getElementById('cobro_material').value || 0);
-      let costoMat = Number(document.getElementById('costo_material').value || 0);
-      let costoSub = Number(document.getElementById('costo_subservicio').value || 0);
-      
-      let comb = Number(document.getElementById('combustible').value || 0);
-      let peaj = Number(document.getElementById('peajes').value || 0);
-      let cond = Number(document.getElementById('conductor').value || 0);
-      let viat = Number(document.getElementById('viaticos').value || 0);
-
-      let margenExtraMaterial = cobroMat - costoMat;
-      let elMat = document.getElementById('previewMargenMaterial');
-      elMat.textContent = `Extra ganado: $${margenExtraMaterial.toLocaleString('es-CL')}`;
-      elMat.className = `text-[10px] font-bold ${margenExtraMaterial >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-      let gananciaTotal = (ingresoBobcat + cobroMat) - (costoSub + costoMat + comb + peaj + cond + viat);
-      let el = document.getElementById('previewGananciaBobcat');
-      el.textContent = `Ganancia Neta: $${gananciaTotal.toLocaleString('es-CL')}`;
-      el.className = `text-xs font-extrabold ${gananciaTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-    }
-
-    function abrirModalNuevo(tipoDefault = 'flete') {
-      document.getElementById('formFlete').reset();
-      document.getElementById('editIndex').value = "-1";
-      document.getElementById('tipo_servicio').value = tipoDefault;
-      document.getElementById('valor_hora').value = 26000;
-      document.getElementById('cobrar_por_hora').checked = false;
-      document.getElementById('modalTitulo').textContent = tipoDefault === 'bobcat' ? "Faena Bobcat S130 + Relleno" : "Registrar Nuevo Flete";
-      document.getElementById('fecha').valueAsDate = new Date();
-      actualizarCamposFormulario();
-      toggleModal('modalNuevoFlete');
-    }
-
-    function editarFlete(index) {
-      let item = fletesData[index];
-      let eg = item.egresos || {};
-      let tipo = item.tipo_servicio || 'flete';
-      let horo = item.horometro || {};
-
-      document.getElementById('editIndex').value = index;
-      document.getElementById('tipo_servicio').value = tipo;
-      document.getElementById('modalTitulo').textContent = `Editar (${item.id || 'Nº ' + (index+1)})`;
-      document.getElementById('fecha').value = item.fecha || '';
-      document.getElementById('detalle').value = item.detalle || '';
-      document.getElementById('ingreso_flete').value = item.ingreso_flete || 0;
-      
-      document.getElementById('cobrar_por_hora').checked = Boolean(horo.activo);
-      document.getElementById('hora_inicio').value = horo.hora_inicio || '';
-      document.getElementById('hora_fin').value = horo.hora_fin || '';
-      document.getElementById('valor_hora').value = horo.valor_hora || 26000;
-
-      document.getElementById('cobro_material').value = item.cobro_material || 0;
-      document.getElementById('costo_material').value = eg.costo_material || 0;
-      document.getElementById('costo_subservicio').value = eg.costo_subservicio || 0;
-      document.getElementById('combustible').value = eg.combustible || 0;
-      document.getElementById('peajes').value = eg.peajes || 0;
-      document.getElementById('conductor').value = eg.conductor || 0;
-      document.getElementById('viaticos').value = eg.viaticos || 0;
-
-      actualizarCamposFormulario();
-      if (horo.activo) calcularHorasBobcat();
-      toggleModal('modalNuevoFlete');
-    }
-
-    async function eliminarFlete(index) {
-      let item = fletesData[index];
-      if (confirm(`¿Eliminar registro ${item.id || item.fecha}?`)) {
-        fletesData.splice(index, 1);
-        poblarAniosDisponibles();
-        await sincronizarGitHub();
-      }
-    }
-
-    async function guardarFlete(e) {
-      e.preventDefault();
-      let btn = document.getElementById('btnGuardar');
-      btn.disabled = true;
-      btn.textContent = "Guardando...";
-
-      let editIdx = parseInt(document.getElementById('editIndex').value);
-      let tipo = document.getElementById('tipo_servicio').value;
-      let prefijo = tipo === 'bobcat' ? 'BC130' : 'FL';
-
-      let cobroPorHoraActivo = tipo === 'bobcat' && document.getElementById('cobrar_por_hora').checked;
-      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
-      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
-      let valHora = parseFloat(document.getElementById('valor_hora').value || 26000);
-      let totalHrs = cobroPorHoraActivo && hFin > hIni ? Number((hFin - hIni).toFixed(2)) : 0;
-      let totalValHoras = cobroPorHoraActivo ? Math.round(totalHrs * valHora) : 0;
-
-      let registro = {
-        id: editIdx >= 0 ? fletesData[editIdx].id : `${prefijo}-${Date.now().toString().slice(-4)}`,
-        tipo_servicio: tipo,
-        equipo: tipo === 'bobcat' ? 'Minicargador Bobcat S130 + Camión Relleno' : 'Camión Flete',
-        fecha: document.getElementById('fecha').value,
-        detalle: document.getElementById('detalle').value.trim(),
-        ingreso_flete: cobroPorHoraActivo ? totalValHoras : Number(document.getElementById('ingreso_flete').value || 0),
-        horometro: {
-          activo: cobroPorHoraActivo,
-          hora_inicio: cobroPorHoraActivo ? hIni : 0,
-          hora_fin: cobroPorHoraActivo ? hFin : 0,
-          valor_hora: valHora,
-          total_horas: totalHrs,
-          total_valor: totalValHoras
-        },
-        cobro_material: tipo === 'bobcat' ? Number(document.getElementById('cobro_material').value || 0) : 0,
-        egresos: {
-          costo_subservicio: tipo === 'bobcat' ? Number(document.getElementById('costo_subservicio').value || 0) : 0,
-          costo_material: tipo === 'bobcat' ? Number(document.getElementById('costo_material').value || 0) : 0,
-          combustible: Number(document.getElementById('combustible').value || 0),
-          peajes: Number(document.getElementById('peajes').value || 0),
-          conductor: Number(document.getElementById('conductor').value || 0),
-          viaticos: Number(document.getElementById('viaticos').value || 0)
-        }
-      };
-
-      if (editIdx >= 0) {
-        fletesData[editIdx] = registro;
-      } else {
-        fletesData.push(registro);
-      }
-
-      poblarAniosDisponibles();
-      let exito = await sincronizarGitHub();
-      if (exito) {
-        toggleModal('modalNuevoFlete');
-        document.getElementById('formFlete').reset();
-      }
-
-      btn.disabled = false;
-      btn.textContent = "Guardar Registro";
     }
 
     async function sincronizarGitHub() {
       let token = localStorage.getItem('gh_token_fletes');
-      localStorage.setItem('fletes_gm_local', JSON.stringify(fletesData));
+      localStorage.setItem('gmspa_db_v2', JSON.stringify(db));
+      poblarSelectEquipos();
+      poblarAniosDisponibles();
       actualizarDashboard();
 
       if (!token) {
-        alert("Cambio guardado LOCALMENTE. Configura tu Token en ⚙️ para actualizar GitHub.");
+        alert("Cambio guardado LOCALMENTE. Configura tu Token en ⚙️ para sincronizar con GitHub.");
         return false;
       }
 
       try {
-        let contentEncoded = btoa(unescape(encodeURIComponent(JSON.stringify(fletesData, null, 2))));
+        // Obtener último SHA antes de escribir para evitar conflictos entre Mac y iPhone
+        let getRes = await fetch(API_URL + `?t=${Date.now()}`, { headers: { "Authorization": `token ${token}` } });
+        if (getRes.ok) {
+          let getJson = await getRes.json();
+          fileSha = getJson.sha;
+        }
+
+        let contentEncoded = btoa(unescape(encodeURIComponent(JSON.stringify(db, null, 2))));
         let bodyData = {
-          message: "Actualización GM SpA: control mensual/anual e inversión",
+          message: "Actualización GM SpA v2",
           content: contentEncoded
         };
         if (fileSha) bodyData.sha = fileSha;
@@ -704,7 +529,7 @@
           fileSha = resJson.content.sha;
           return true;
         } else {
-          alert("Error de permisos en GitHub.");
+          alert("Error de permisos o conflicto en GitHub. Intenta presionar Actualizar.");
           return false;
         }
       } catch (e) {
@@ -713,344 +538,566 @@
       }
     }
 
-    function obtenerDatosFiltradosPeriodo() {
+    // --- Gestión de Equipos ---
+    function poblarSelectEquipos() {
+      let select = document.getElementById('equipo_id');
+      let actual = select.value;
+      select.innerHTML = '<option value="GENERAL">General / Empresa</option>';
+      db.equipos.forEach(eq => {
+        let opt = document.createElement('option');
+        opt.value = eq.id;
+        opt.textContent = `${eq.nombre} (${eq.tipo})`;
+        select.appendChild(opt);
+      });
+      if (actual) select.value = actual;
+    }
+
+    function abrirModalEquipos() {
+      renderEquiposUI();
+      toggleModal('modalEquipos');
+    }
+
+    function renderEquiposUI() {
+      let container = document.getElementById('listaEquiposUI');
+      container.innerHTML = '';
+      db.equipos.forEach((eq, idx) => {
+        let div = document.createElement('div');
+        div.className = "bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex justify-between items-center";
+        div.innerHTML = `
+          <div>
+            <div class="text-xs font-bold text-slate-200">${eq.nombre}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${eq.tipo} • Tarifa: $${Number(eq.tarifa_hora || 0).toLocaleString('es-CL')}/h</div>
+          </div>
+          <div class="flex space-x-1">
+            <button onclick="editarEquipo(${idx})" class="px-2 py-1 bg-slate-800 rounded text-sky-400 text-xs">✏️</button>
+            <button onclick="eliminarEquipo(${idx})" class="px-2 py-1 bg-slate-800 rounded text-rose-400 text-xs">🗑️</button>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function editarEquipo(idx) {
+      let eq = db.equipos[idx];
+      document.getElementById('editEquipoId').value = eq.id;
+      document.getElementById('eq_nombre').value = eq.nombre;
+      document.getElementById('eq_tipo').value = eq.tipo;
+      document.getElementById('eq_tarifa').value = eq.tarifa_hora || 0;
+      document.getElementById('btnGuardarEquipo').textContent = "Guardar Cambios";
+    }
+
+    async function eliminarEquipo(idx) {
+      if (confirm(`¿Eliminar equipo "${db.equipos[idx].nombre}"?`)) {
+        db.equipos.splice(idx, 1);
+        await sincronizarGitHub();
+        renderEquiposUI();
+      }
+    }
+
+    async function guardarEquipo(e) {
+      e.preventDefault();
+      let editId = document.getElementById('editEquipoId').value;
+      let nuevo = {
+        id: editId || `EQ-${Date.now().toString().slice(-4)}`,
+        nombre: document.getElementById('eq_nombre').value.trim(),
+        tipo: document.getElementById('eq_tipo').value,
+        tarifa_hora: Number(document.getElementById('eq_tarifa').value || 0)
+      };
+
+      if (editId) {
+        let i = db.equipos.findIndex(x => x.id === editId);
+        if (i >= 0) db.equipos[i] = nuevo;
+      } else {
+        db.equipos.push(nuevo);
+      }
+
+      document.getElementById('editEquipoId').value = '';
+      document.getElementById('eq_nombre').value = '';
+      document.getElementById('eq_tarifa').value = '0';
+      document.getElementById('btnGuardarEquipo').textContent = "+ Agregar Equipo";
+
+      await sincronizarGitHub();
+      renderEquiposUI();
+    }
+
+    function alCambiarEquipo() {
+      let eqId = document.getElementById('equipo_id').value;
+      let eq = db.equipos.find(x => x.id === eqId);
+      if (eq && eq.tarifa_hora > 0) {
+        document.getElementById('valor_hora').value = eq.tarifa_hora;
+        if (document.getElementById('cobrar_por_hora').checked) calcularHoras();
+      }
+    }
+
+    // --- Filtros de Período ---
+    function poblarAniosDisponibles() {
+      let select = document.getElementById('filtroAnio');
+      let actual = select.value;
+      let anios = new Set([new Date().getFullYear().toString()]);
+      db.movimientos.forEach(item => {
+        if (item.fecha && item.fecha.length >= 4) anios.add(item.fecha.substring(0, 4));
+      });
+      select.innerHTML = '<option value="todos">Todos los años</option>';
+      Array.from(anios).sort((a, b) => b.localeCompare(a)).forEach(anio => {
+        let opt = document.createElement('option');
+        opt.value = anio;
+        opt.textContent = anio;
+        select.appendChild(opt);
+      });
+      if ([...anios, 'todos'].includes(actual)) select.value = actual;
+    }
+
+    // --- Formulario de Movimientos ---
+    function toggleCobroHoras() {
+      let activo = document.getElementById('cobrar_por_hora').checked;
+      let campos = document.getElementById('camposHorometro');
+      let badge = document.getElementById('badgeHoras');
+      let inputMonto = document.getElementById('monto_principal');
+
+      if (activo) {
+        campos.classList.remove('hidden');
+        badge.textContent = "Incluido";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30";
+        inputMonto.readOnly = true;
+        inputMonto.classList.add('opacity-75', 'bg-slate-900');
+        calcularHoras();
+      } else {
+        campos.classList.add('hidden');
+        badge.textContent = "Inactivo";
+        badge.className = "text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-semibold";
+        inputMonto.readOnly = false;
+        inputMonto.classList.remove('opacity-75', 'bg-slate-900');
+        calcularVistaPrevia();
+      }
+    }
+
+    function calcularHoras() {
+      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
+      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
+      let valHora = parseFloat(document.getElementById('valor_hora').value || 0);
+      let totalHoras = hFin > hIni ? (hFin - hIni) : 0;
+      let totalValor = Math.round(totalHoras * valHora);
+
+      document.getElementById('lblTotalHorasCalc').textContent = `${totalHoras.toFixed(1)} hrs`;
+      document.getElementById('lblTotalValorHoras').textContent = `$${totalValor.toLocaleString('es-CL')}`;
+      if (document.getElementById('cobrar_por_hora').checked) {
+        document.getElementById('monto_principal').value = totalValor;
+      }
+      calcularVistaPrevia();
+    }
+
+    function actualizarCamposFormulario() {
+      let tipo = document.getElementById('tipo_movimiento').value;
+      let bMaq = document.getElementById('bloqueMaquinaria');
+      let bEg = document.getElementById('bloqueEgresos');
+      let bEst = document.getElementById('bloqueEstadoPago');
+      let lbl = document.getElementById('lblMontoPrincipal');
+
+      if (tipo === 'maquinaria') {
+        bMaq.classList.remove('hidden');
+        bEg.classList.remove('hidden');
+        bEst.classList.remove('hidden');
+        lbl.textContent = "Cobro Servicio Maq. ($)";
+        toggleCobroHoras();
+      } else if (tipo === 'flete') {
+        bMaq.classList.add('hidden');
+        bEg.classList.remove('hidden');
+        bEst.classList.remove('hidden');
+        document.getElementById('cobrar_por_hora').checked = false;
+        toggleCobroHoras();
+        lbl.textContent = "Ingreso Flete ($)";
+      } else if (tipo === 'gasto_fijo') {
+        bMaq.classList.add('hidden');
+        bEg.classList.add('hidden');
+        bEst.classList.add('hidden');
+        document.getElementById('cobrar_por_hora').checked = false;
+        toggleCobroHoras();
+        lbl.textContent = "Monto Gasto / Mant. ($)";
+      } else if (tipo === 'inversion') {
+        bMaq.classList.add('hidden');
+        bEg.classList.add('hidden');
+        bEst.classList.add('hidden');
+        document.getElementById('cobrar_por_hora').checked = false;
+        toggleCobroHoras();
+        lbl.textContent = "Monto Inversión ($)";
+      }
+      calcularVistaPrevia();
+    }
+
+    function calcularVistaPrevia() {
+      let tipo = document.getElementById('tipo_movimiento').value;
+      if (tipo !== 'maquinaria') return;
+
+      let ingMaq = Number(document.getElementById('monto_principal').value || 0);
+      let cobroMat = Number(document.getElementById('cobro_material').value || 0);
+      let costoMat = Number(document.getElementById('costo_material').value || 0);
+      let costoSub = Number(document.getElementById('costo_subservicio').value || 0);
+      let comb = Number(document.getElementById('combustible').value || 0);
+      let peaj = Number(document.getElementById('peajes').value || 0);
+      let cond = Number(document.getElementById('conductor').value || 0);
+      let viat = Number(document.getElementById('viaticos').value || 0);
+
+      let extraMat = cobroMat - costoMat;
+      document.getElementById('previewMargenMaterial').textContent = `Extra: $${extraMat.toLocaleString('es-CL')}`;
+      let ganancia = (ingMaq + cobroMat) - (costoSub + costoMat + comb + peaj + cond + viat);
+      document.getElementById('previewGanancia').textContent = `Ganancia: $${ganancia.toLocaleString('es-CL')}`;
+    }
+
+    function abrirModalNuevo(tipoDefault = 'flete') {
+      document.getElementById('formMovimiento').reset();
+      document.getElementById('editIndex').value = "-1";
+      document.getElementById('tipo_movimiento').value = tipoDefault;
+      document.getElementById('fecha').valueAsDate = new Date();
+      document.getElementById('estado_pago').value = 'pagado';
+      
+      let eqDef = tipoDefault === 'maquinaria' 
+        ? db.equipos.find(e => e.tipo === 'maquinaria') 
+        : (tipoDefault === 'flete' ? db.equipos.find(e => e.tipo === 'camion') : null);
+      document.getElementById('equipo_id').value = eqDef ? eqDef.id : 'GENERAL';
+      document.getElementById('valor_hora').value = eqDef && eqDef.tarifa_hora ? eqDef.tarifa_hora : 26000;
+
+      const titulos = {
+        flete: "Registrar Nuevo Flete",
+        maquinaria: "Faena Maquinaria / Relleno",
+        gasto_fijo: "Registrar Gasto Fijo / Mantención",
+        inversion: "Registrar Inversión Inicial (t=0)"
+      };
+      document.getElementById('modalTitulo').textContent = titulos[tipoDefault];
+      actualizarCamposFormulario();
+      toggleModal('modalMovimiento');
+    }
+
+    function editarMovimiento(index) {
+      let item = db.movimientos[index];
+      let tipo = item.tipo_movimiento || (item.tipo_servicio === 'bobcat' ? 'maquinaria' : 'flete');
+      let eg = item.egresos || {};
+      let horo = item.horometro || {};
+
+      document.getElementById('editIndex').value = index;
+      document.getElementById('tipo_movimiento').value = tipo;
+      document.getElementById('equipo_id').value = item.equipo_id || 'GENERAL';
+      document.getElementById('modalTitulo').textContent = `Editar (${item.id})`;
+      document.getElementById('fecha').value = item.fecha || '';
+      document.getElementById('detalle').value = item.detalle || '';
+      document.getElementById('monto_principal').value = item.ingreso_flete || 0;
+      document.getElementById('estado_pago').value = item.estado_pago || 'pagado';
+
+      document.getElementById('cobrar_por_hora').checked = Boolean(horo.activo);
+      document.getElementById('hora_inicio').value = horo.hora_inicio || '';
+      document.getElementById('hora_fin').value = horo.hora_fin || '';
+      document.getElementById('valor_hora').value = horo.valor_hora || 26000;
+
+      document.getElementById('cobro_material').value = item.cobro_material || 0;
+      document.getElementById('costo_material').value = eg.costo_material || 0;
+      document.getElementById('costo_subservicio').value = eg.costo_subservicio || 0;
+      document.getElementById('combustible').value = eg.combustible || 0;
+      document.getElementById('peajes').value = eg.peajes || 0;
+      document.getElementById('conductor').value = eg.conductor || 0;
+      document.getElementById('viaticos').value = eg.viaticos || 0;
+
+      actualizarCamposFormulario();
+      if (horo.activo) calcularHoras();
+      toggleModal('modalMovimiento');
+    }
+
+    async function eliminarMovimiento(index) {
+      let item = db.movimientos[index];
+      if (confirm(`¿Eliminar registro ${item.id}?`)) {
+        db.movimientos.splice(index, 1);
+        await sincronizarGitHub();
+      }
+    }
+
+    async function guardarMovimiento(e) {
+      e.preventDefault();
+      let btn = document.getElementById('btnGuardar');
+      btn.disabled = true;
+      btn.textContent = "Guardando...";
+
+      let editIdx = parseInt(document.getElementById('editIndex').value);
+      let tipo = document.getElementById('tipo_movimiento').value;
+      const prefijos = { flete: 'FL', maquinaria: 'MQ', gasto_fijo: 'GF', inversion: 'INV' };
+
+      let cobroPorHora = tipo === 'maquinaria' && document.getElementById('cobrar_por_hora').checked;
+      let hIni = parseFloat(document.getElementById('hora_inicio').value || 0);
+      let hFin = parseFloat(document.getElementById('hora_fin').value || 0);
+      let valHora = parseFloat(document.getElementById('valor_hora').value || 0);
+      let totalHrs = cobroPorHora && hFin > hIni ? Number((hFin - hIni).toFixed(2)) : 0;
+      let totalValHrs = cobroPorHora ? Math.round(totalHrs * valHora) : 0;
+
+      let registro = {
+        id: editIdx >= 0 ? db.movimientos[editIdx].id : `${prefijos[tipo]}-${Date.now().toString().slice(-4)}`,
+        tipo_movimiento: tipo,
+        equipo_id: document.getElementById('equipo_id').value,
+        fecha: document.getElementById('fecha').value,
+        detalle: document.getElementById('detalle').value.trim(),
+        estado_pago: (tipo === 'flete' || tipo === 'maquinaria') ? document.getElementById('estado_pago').value : 'pagado',
+        ingreso_flete: cobroPorHora ? totalValHrs : Number(document.getElementById('monto_principal').value || 0),
+        cobro_material: tipo === 'maquinaria' ? Number(document.getElementById('cobro_material').value || 0) : 0,
+        horometro: {
+          activo: cobroPorHora,
+          hora_inicio: cobroPorHora ? hIni : 0,
+          hora_fin: cobroPorHora ? hFin : 0,
+          valor_hora: valHora,
+          total_horas: totalHrs,
+          total_valor: totalValHrs
+        },
+        egresos: (tipo === 'flete' || tipo === 'maquinaria') ? {
+          costo_subservicio: tipo === 'maquinaria' ? Number(document.getElementById('costo_subservicio').value || 0) : 0,
+          costo_material: tipo === 'maquinaria' ? Number(document.getElementById('costo_material').value || 0) : 0,
+          combustible: Number(document.getElementById('combustible').value || 0),
+          peajes: Number(document.getElementById('peajes').value || 0),
+          conductor: Number(document.getElementById('conductor').value || 0),
+          viaticos: Number(document.getElementById('viaticos').value || 0)
+        } : {}
+      };
+
+      if (editIdx >= 0) db.movimientos[editIdx] = registro;
+      else db.movimientos.push(registro);
+
+      let ok = await sincronizarGitHub();
+      if (ok) toggleModal('modalMovimiento');
+
+      btn.disabled = false;
+      btn.textContent = "Guardar y Sincronizar";
+    }
+
+    // --- Dashboard & Cálculos ---
+    function getMovimientosPeriodo() {
       let anio = document.getElementById('filtroAnio').value;
       let mes = document.getElementById('filtroMes').value;
-
-      return fletesData.filter(item => {
+      return db.movimientos.filter(item => {
         if (!item.fecha) return true;
-        let parts = item.fecha.split('-');
-        let itemAnio = parts[0];
-        let itemMes = parts[1];
-
-        if (anio !== 'todos' && itemAnio !== anio) return false;
-        if (mes !== 'todos' && itemMes !== mes) return false;
+        let [a, m] = item.fecha.split('-');
+        if (anio !== 'todos' && a !== anio) return false;
+        if (mes !== 'todos' && m !== mes) return false;
         return true;
       });
     }
 
     function actualizarDashboard() {
-      // 1. Cálculo de Payback SIEMPRE sobre el histórico acumulado real
-      let gananciaHistoricaTotal = 0;
-      fletesData.forEach(item => {
-        let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
+      // 1. Payback histórico global (Inversión vs Flujo Neto Real Cobrado)
+      let inversionTotal = 0;
+      let cajaNetaHistorica = 0;
+
+      db.movimientos.forEach(item => {
+        let tipo = item.tipo_movimiento || 'flete';
         let eg = item.egresos || {};
-        let costos = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
-        gananciaHistoricaTotal += (ing - costos);
+        let costosOp = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
+        
+        if (tipo === 'inversion') {
+          inversionTotal += Number(item.ingreso_flete || 0);
+        } else if (tipo === 'gasto_fijo') {
+          cajaNetaHistorica -= Number(item.ingreso_flete || 0);
+        } else {
+          let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
+          if ((item.estado_pago || 'pagado') === 'pagado') {
+            cajaNetaHistorica += (ing - costosOp);
+          } else {
+            cajaNetaHistorica -= costosOp;
+          }
+        }
       });
 
-      let falta = Math.max(0, inversionInicial - gananciaHistoricaTotal);
-      let pct = inversionInicial > 0 ? Math.min(100, Math.round((Math.max(0, gananciaHistoricaTotal) / inversionInicial) * 100)) : 0;
+      let falta = Math.max(0, inversionTotal - cajaNetaHistorica);
+      let pct = inversionTotal > 0 ? Math.min(100, Math.round((Math.max(0, cajaNetaHistorica) / inversionTotal) * 100)) : 0;
 
-      document.getElementById('kpiInversionInicial').textContent = `$${inversionInicial.toLocaleString('es-CL')}`;
-      document.getElementById('kpiRecuperado').textContent = `$${Math.max(0, gananciaHistoricaTotal).toLocaleString('es-CL')}`;
+      document.getElementById('kpiInversionTotal').textContent = `$${inversionTotal.toLocaleString('es-CL')}`;
+      document.getElementById('kpiRecuperado').textContent = `$${Math.max(0, cajaNetaHistorica).toLocaleString('es-CL')}`;
       document.getElementById('kpiFaltaRecuperar').textContent = `$${falta.toLocaleString('es-CL')}`;
       document.getElementById('barraPayback').style.width = `${pct}%`;
       document.getElementById('lblPorcentajePayback').textContent = `${pct}%`;
 
-      // 2. KPIs filtrados por Mes / Año
+      // 2. KPIs del Período Seleccionado
       let anioSel = document.getElementById('filtroAnio').value;
-      let mesSelEl = document.getElementById('filtroMes');
-      let mesTexto = mesSelEl.value === 'todos' ? '' : mesSelEl.options[mesSelEl.selectedIndex].text;
-      let etiquetaPeriodo = anioSel === 'todos' ? (mesTexto ? `${mesTexto} (Todos los años)` : 'Histórico') : (mesTexto ? `${mesTexto} ${anioSel}` : `Año ${anioSel}`);
-      document.getElementById('lblTituloSaldo').textContent = `Saldo Neto (${etiquetaPeriodo})`;
+      let mesEl = document.getElementById('filtroMes');
+      let mesTxt = mesEl.value === 'todos' ? '' : mesEl.options[mesEl.selectedIndex].text;
+      let etq = anioSel === 'todos' ? (mesTxt || 'Histórico') : (mesTxt ? `${mesTxt} ${anioSel}` : `Año ${anioSel}`);
+      document.getElementById('lblTituloSaldo').textContent = `Saldo Neto Real (${etq})`;
 
-      let datosPeriodo = obtenerDatosFiltradosPeriodo();
-      let totalIngresos = 0, totalEgresos = 0;
-      let gananciaFletes = 0, gananciaBobcat = 0;
-      let totalHorasBobcat = 0, totalValorHorasBobcat = 0;
-      let subservicioTotal = 0, comb = 0, peaj = 0, cond = 0, viat = 0;
+      let datos = getMovimientosPeriodo();
+      let ingresosPagados = 0, porCobrar = 0, egresosOp = 0, gastosFijos = 0;
+      let ganFletes = 0, ganMaq = 0, totalHoras = 0, valorHoras = 0;
+      let subTotal = 0, comb = 0, peaj = 0, cond = 0, viat = 0;
 
-      datosPeriodo.forEach(item => {
-        let ingServicio = Number(item.ingreso_flete || 0);
-        let ingMaterial = Number(item.cobro_material || 0);
-        let ingTotalItem = ingServicio + ingMaterial;
+      datos.forEach(item => {
+        let tipo = item.tipo_movimiento || 'flete';
+        if (tipo === 'inversion') return;
+
+        if (tipo === 'gasto_fijo') {
+          gastosFijos += Number(item.ingreso_flete || 0);
+          return;
+        }
+
+        let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
+        let eg = item.egresos || {};
+        let cSub = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0);
+        let cComb = Number(eg.combustible||0);
+        let cPeaj = Number(eg.peajes||0);
+        let cCond = Number(eg.conductor||0);
+        let cViat = Number(eg.viaticos||0);
+        let totEg = cSub + cComb + cPeaj + cCond + cViat;
+
+        if ((item.estado_pago || 'pagado') === 'pagado') ingresosPagados += ing;
+        else porCobrar += ing;
+
+        egresosOp += totEg;
+        subTotal += cSub; comb += cComb; peaj += cPeaj; cond += cCond; viat += cViat;
 
         if (item.horometro && item.horometro.activo) {
-          totalHorasBobcat += Number(item.horometro.total_horas || 0);
-          totalValorHorasBobcat += Number(item.horometro.total_valor || 0);
+          totalHoras += Number(item.horometro.total_horas || 0);
+          valorHoras += Number(item.horometro.total_valor || 0);
         }
 
-        let eg = item.egresos || {};
-        let cSub = Number(eg.costo_subservicio || 0);
-        let cMat = Number(eg.costo_material || 0);
-        let cComb = Number(eg.combustible || 0);
-        let cPeaj = Number(eg.peajes || 0);
-        let cCond = Number(eg.conductor || 0);
-        let cViat = Number(eg.viaticos || 0);
-
-        let egItem = cSub + cMat + cComb + cPeaj + cCond + cViat;
-        let netoItem = ingTotalItem - egItem;
-
-        totalIngresos += ingTotalItem;
-        subservicioTotal += (cSub + cMat);
-        comb += cComb;
-        peaj += cPeaj;
-        cond += cCond;
-        viat += cViat;
-
-        if (item.tipo_servicio === 'bobcat') {
-          gananciaBobcat += netoItem;
-        } else {
-          gananciaFletes += netoItem;
-        }
+        if (tipo === 'maquinaria') ganMaq += (ing - totEg);
+        else ganFletes += (ing - totEg);
       });
 
-      totalEgresos = subservicioTotal + comb + peaj + cond + viat;
-      let saldoNeto = totalIngresos - totalEgresos;
+      let egresosTotales = egresosOp + gastosFijos;
+      let saldoNetoReal = ingresosPagados - egresosTotales;
 
-      document.getElementById('kpiSaldoNeto').textContent = `$${saldoNeto.toLocaleString('es-CL')}`;
-      document.getElementById('kpiIngresos').textContent = `$${totalIngresos.toLocaleString('es-CL')}`;
-      document.getElementById('kpiEgresos').textContent = `$${totalEgresos.toLocaleString('es-CL')}`;
-      document.getElementById('kpiGananciaFletes').textContent = `$${gananciaFletes.toLocaleString('es-CL')}`;
-      document.getElementById('kpiGananciaBobcat').textContent = `$${gananciaBobcat.toLocaleString('es-CL')}`;
-      
-      document.getElementById('kpiValorHorasBobcat').textContent = `$${totalValorHorasBobcat.toLocaleString('es-CL')}`;
-      document.getElementById('kpiTotalHorasBobcat').textContent = `${totalHorasBobcat.toFixed(1)} hrs`;
+      document.getElementById('kpiSaldoNeto').textContent = `$${saldoNetoReal.toLocaleString('es-CL')}`;
+      document.getElementById('kpiPorCobrar').textContent = `$${porCobrar.toLocaleString('es-CL')}`;
+      document.getElementById('kpiIngresos').textContent = `$${ingresosPagados.toLocaleString('es-CL')}`;
+      document.getElementById('kpiEgresos').textContent = `$${egresosTotales.toLocaleString('es-CL')}`;
+      document.getElementById('kpiGananciaFletes').textContent = `$${ganFletes.toLocaleString('es-CL')}`;
+      document.getElementById('kpiGananciaMaquinaria').textContent = `$${ganMaq.toLocaleString('es-CL')}`;
+      document.getElementById('kpiGastosFijos').textContent = `$${gastosFijos.toLocaleString('es-CL')}`;
+      document.getElementById('kpiTotalHoras').textContent = `${totalHoras.toFixed(1)} hrs`;
+      document.getElementById('kpiValorHoras').textContent = `$${valorHoras.toLocaleString('es-CL')} facturado`;
 
       renderHistorial();
-      renderChart(subservicioTotal, comb, peaj, cond, viat, saldoNeto);
+      renderChart(subTotal, comb, peaj, cond, viat, gastosFijos, saldoNetoReal);
     }
 
     function renderHistorial() {
-      let container = document.getElementById('listaFletes');
+      let container = document.getElementById('listaMovimientos');
       let filtroTipo = document.getElementById('filtroTipo').value;
       let anio = document.getElementById('filtroAnio').value;
       let mes = document.getElementById('filtroMes').value;
       container.innerHTML = '';
 
-      if (fletesData.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay registros aún.</p>';
-        return;
-      }
-
-      let hayResultados = false;
-
-      fletesData.forEach((item, index) => {
-        let tipo = item.tipo_servicio || 'flete';
+      let hay = false;
+      db.movimientos.forEach((item, index) => {
+        let tipo = item.tipo_movimiento || 'flete';
         if (filtroTipo !== 'todos' && tipo !== filtroTipo) return;
-
         if (item.fecha) {
-          let parts = item.fecha.split('-');
-          if (anio !== 'todos' && parts[0] !== anio) return;
-          if (mes !== 'todos' && parts[1] !== mes) return;
+          let [a, m] = item.fecha.split('-');
+          if (anio !== 'todos' && a !== anio) return;
+          if (mes !== 'todos' && m !== mes) return;
         }
+        hay = true;
 
-        hayResultados = true;
+        let eq = db.equipos.find(x => x.id === item.equipo_id);
+        let eqNombre = eq ? eq.nombre : (item.equipo_id === 'GENERAL' ? 'General' : 'Equipo');
 
-        let eg = item.egresos || {};
-        let cSub = Number(eg.costo_subservicio || 0);
-        let cMat = Number(eg.costo_material || 0);
-        let comb = Number(eg.combustible || 0);
-        let peaj = Number(eg.peajes || 0);
-        let cond = Number(eg.conductor || 0);
-        let viat = Number(eg.viaticos || 0);
-        
-        let totalEg = cSub + cMat + comb + peaj + cond + viat;
-        let ingBobcat = Number(item.ingreso_flete || 0);
-        let ingMat = Number(item.cobro_material || 0);
-        let ingresoTotal = ingBobcat + ingMat;
-        let neto = ingresoTotal - totalEg;
+        const badges = {
+          flete: `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">🚛 FLETE</span>`,
+          maquinaria: `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 ${eqNombre}</span>`,
+          gasto_fijo: `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/30">🔧 GASTO / MANT.</span>`,
+          inversion: `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">💰 INVERSIÓN t=0</span>`
+        };
 
-        let esBobcat = tipo === 'bobcat';
-        let badgeHtml = esBobcat 
-          ? `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">🚜 BOBCAT S130</span>`
-          : `<span class="px-2 py-0.5 text-[9px] font-bold rounded bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">🚛 FLETE</span>`;
+        let card = document.createElement('div');
+        card.className = "bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-2";
 
-        let detalleExtraHtml = '';
-        if (esBobcat) {
-          let extraMat = ingMat - cMat;
-          let horo = item.horometro || {};
-          let lineaHorometro = horo.activo 
-            ? `<div class="flex justify-between text-[10px] text-amber-300 bg-amber-500/10 px-2 py-1 rounded border border-amber-500/20 mb-1">
-                <span>⏱️ Horómetro (${horo.hora_inicio} → ${horo.hora_fin}):</span>
-                <strong>${horo.total_horas} hrs × $${Number(horo.valor_hora).toLocaleString('es-CL')} = $${Number(horo.total_valor).toLocaleString('es-CL')}</strong>
-               </div>`
-            : '';
-
-          detalleExtraHtml = `
-            <div class="col-span-2 bg-slate-950/70 p-2 rounded border border-slate-800/80 space-y-1 mb-1">
-              ${lineaHorometro}
-              <div class="flex justify-between text-[10px]">
-                <span class="text-amber-300">Servicio Bobcat S130:</span>
-                <span class="text-slate-200 font-semibold">Cobro $${ingBobcat.toLocaleString('es-CL')} ${cSub > 0 ? `(Costo -$${cSub.toLocaleString('es-CL')})` : ''}</span>
+        if (tipo === 'gasto_fijo' || tipo === 'inversion') {
+          let monto = Number(item.ingreso_flete || 0);
+          card.innerHTML = `
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="flex items-center space-x-2">${badges[tipo]}<span class="text-xs font-bold text-slate-200">${item.fecha}</span></div>
+                <div class="text-xs text-slate-300 mt-1">${item.detalle || ''} <span class="text-[10px] text-slate-500">(${eqNombre})</span></div>
               </div>
-              ${(ingMat > 0 || cMat > 0) ? `
-              <div class="flex justify-between text-[10px] border-t border-slate-800/60 pt-1">
-                <span class="text-sky-300">Camión + Relleno:</span>
-                <span class="text-slate-200">Cobro $${ingMat.toLocaleString('es-CL')} / Costo -$${cMat.toLocaleString('es-CL')} <strong class="text-emerald-400">(+$${extraMat.toLocaleString('es-CL')})</strong></span>
-              </div>` : ''}
+              <div class="flex items-center space-x-1">
+                <button onclick="editarMovimiento(${index})" class="px-2 py-1 bg-slate-800 rounded text-sky-400 text-xs">✏️</button>
+                <button onclick="eliminarMovimiento(${index})" class="px-2 py-1 bg-slate-800 rounded text-rose-400 text-xs">🗑️</button>
+              </div>
+            </div>
+            <div class="text-right text-xs font-bold ${tipo === 'inversion' ? 'text-emerald-400' : 'text-rose-400'}">
+              ${tipo === 'inversion' ? '' : '-'}$${monto.toLocaleString('es-CL')}
+            </div>
+          `;
+        } else {
+          let eg = item.egresos || {};
+          let totEg = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
+          let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
+          let neto = ing - totEg;
+          let pagado = (item.estado_pago || 'pagado') === 'pagado';
+
+          card.innerHTML = `
+            <div class="flex justify-between items-start border-b border-slate-800/60 pb-2">
+              <div>
+                <div class="flex items-center flex-wrap gap-1.5">
+                  ${badges[tipo]}
+                  <span class="text-xs font-bold text-slate-200">${item.fecha}</span>
+                  <span class="text-[9px] px-1.5 py-0.5 rounded font-bold ${pagado ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-300'}">${pagado ? 'PAGADO' : 'POR COBRAR'}</span>
+                </div>
+                ${item.detalle ? `<div class="text-[11px] text-slate-300 mt-1">${item.detalle}</div>` : ''}
+                ${item.horometro && item.horometro.activo ? `<div class="text-[10px] text-amber-300 mt-0.5">⏱️ ${item.horometro.total_horas} hrs × $${Number(item.horometro.valor_hora).toLocaleString('es-CL')}</div>` : ''}
+              </div>
+              <div class="flex items-center space-x-1">
+                <button onclick="editarMovimiento(${index})" class="px-2 py-1 bg-slate-800 rounded text-sky-400 text-xs">✏️</button>
+                <button onclick="eliminarMovimiento(${index})" class="px-2 py-1 bg-slate-800 rounded text-rose-400 text-xs">🗑️</button>
+              </div>
+            </div>
+            <div class="flex justify-between items-center text-[11px]">
+              <span class="text-slate-400">Cobro: <strong class="text-emerald-400">$${ing.toLocaleString('es-CL')}</strong> | Costo: <strong class="text-rose-400">$${totEg.toLocaleString('es-CL')}</strong></span>
+              <span class="font-bold ${neto >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Neto: $${neto.toLocaleString('es-CL')}</span>
             </div>
           `;
         }
-
-        let card = document.createElement('div');
-        card.className = `bg-slate-950 border ${esBobcat ? 'border-amber-500/30' : 'border-slate-800/80'} rounded-xl p-3.5 space-y-2.5`;
-        
-        card.innerHTML = `
-          <div class="flex justify-between items-start border-b border-slate-800/60 pb-2">
-            <div>
-              <div class="flex items-center space-x-2">
-                ${badgeHtml}
-                <span class="text-xs font-bold text-slate-200">${item.fecha}</span>
-              </div>
-              ${item.detalle ? `<div class="text-[11px] text-slate-300 mt-1">${item.detalle}</div>` : ''}
-              <div class="text-[10px] text-emerald-400 font-semibold mt-0.5">Cobro Total Cliente: +$${ingresoTotal.toLocaleString('es-CL')}</div>
-            </div>
-            <div class="flex items-center space-x-1">
-              <button data-action="edit" data-index="${index}" class="touch-btn bg-slate-800 active:bg-sky-600 px-2.5 py-1.5 rounded-lg text-sky-400 active:text-white font-bold text-xs">✏️</button>
-              <button data-action="delete" data-index="${index}" class="touch-btn bg-slate-800 active:bg-rose-600 px-2.5 py-1.5 rounded-lg text-rose-400 active:text-white font-bold text-xs">🗑️</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-1.5 text-[11px] text-slate-400 bg-slate-900/40 p-2 rounded-lg border border-slate-800/40">
-            ${detalleExtraHtml}
-            <div>Combustible: <strong class="text-slate-200">$${comb.toLocaleString('es-CL')}</strong></div>
-            <div>${esBobcat ? 'Traslado:' : 'Peajes:'} <strong class="text-slate-200">$${peaj.toLocaleString('es-CL')}</strong></div>
-            <div>${esBobcat ? 'Operador:' : 'Conductor:'} <strong class="text-slate-200">$${cond.toLocaleString('es-CL')}</strong></div>
-            <div>Viáticos: <strong class="text-slate-200">$${viat.toLocaleString('es-CL')}</strong></div>
-          </div>
-
-          <div class="flex justify-between items-center pt-0.5 text-xs">
-            <span class="text-slate-400">Egresos Totales: <strong class="text-rose-400">-$${totalEg.toLocaleString('es-CL')}</strong></span>
-            <span class="font-bold ${neto >= 0 ? 'text-emerald-400' : 'text-rose-400'}">Ganancia Neta: $${neto.toLocaleString('es-CL')}</span>
-          </div>
-        `;
-
-        card.querySelectorAll('button').forEach(btn => {
-          let handleTouch = (e) => {
-            e.preventDefault();
-            let action = btn.getAttribute('data-action');
-            let idx = parseInt(btn.getAttribute('data-index'));
-            if (action === 'edit') editarFlete(idx);
-            if (action === 'delete') eliminarFlete(idx);
-          };
-          btn.addEventListener('touchend', handleTouch);
-          btn.addEventListener('click', handleTouch);
-        });
-
         container.insertBefore(card, container.firstChild);
       });
 
-      if (!hayResultados) {
-        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay registros en este período.</p>';
-      }
+      if (!hay) container.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No hay movimientos en este período.</p>';
     }
 
-    function renderChart(subservicio, comb, peaj, cond, viat, saldoNeto) {
+    function renderChart(sub, comb, peaj, cond, viat, fijos, neto) {
       let ctx = document.getElementById('chartFlujo').getContext('2d');
       if (chartInstance) chartInstance.destroy();
-
       chartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: ['Subcontratos (Equipo/Mat.)', 'Combustible', 'Peajes/Trasl.', 'Conductor/Op.', 'Viáticos', 'Ganancia Neta'],
+          labels: ['Subcontratos', 'Combustible', 'Peajes/Trasl.', 'Cond./Op.', 'Viáticos', 'Gastos Fijos', 'Margen Neto'],
           datasets: [{
-            data: [subservicio, comb, peaj, cond, viat, Math.max(0, saldoNeto)],
-            backgroundColor: ['#f59e0b', '#ef4444', '#ec4899', '#3b82f6', '#8b5cf6', '#10b981'],
+            data: [sub, comb, peaj, cond, viat, fijos, Math.max(0, neto)],
+            backgroundColor: ['#f59e0b', '#ef4444', '#ec4899', '#3b82f6', '#8b5cf6', '#fb7185', '#10b981'],
             borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: {
-            legend: {
-              position: 'right',
-              labels: { color: '#94a3b8', font: { size: 9 } }
-            }
-          },
-          cutout: '68%'
+          plugins: { legend: { position: 'right', labels: { color: '#94a3b8', font: { size: 9 } } } },
+          cutout: '66%'
         }
       });
     }
 
-    function toggleModal(id) {
-      document.getElementById(id).classList.toggle('hidden');
+    // --- Exportar a CSV / Excel ---
+    function exportarCSV() {
+      let datos = getMovimientosPeriodo();
+      if (!datos.length) { alert("No hay datos para exportar en este período."); return; }
+
+      let csv = "ID,Fecha,Tipo,Equipo,Estado Pago,Detalle,Ingreso/Monto,Cobro Material,Costo Subcontratos,Combustible,Peajes/Trasl,Conductor/Op,Viaticos\n";
+      datos.forEach(item => {
+        let eg = item.egresos || {};
+        let eq = db.equipos.find(x => x.id === item.equipo_id);
+        let det = (item.detalle || '').replace(/,/g, ' ');
+        csv += `${item.id},${item.fecha},${item.tipo_movimiento},${eq ? eq.nombre : 'General'},${item.estado_pago || 'pagado'},"${det}",${item.ingreso_flete || 0},${item.cobro_material || 0},${Number(eg.costo_subservicio||0)+Number(eg.costo_material||0)},${eg.combustible||0},${eg.peajes||0},${eg.conductor||0},${eg.viaticos||0}\n`;
+      });
+
+      let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      let url = URL.createObjectURL(blob);
+      let a = document.createElement('a');
+      a.href = url;
+      a.download = `GM_SpA_FlujoCaja_${document.getElementById('filtroAnio').value}_${document.getElementById('filtroMes').value}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
     }
 
-    function generarTextoScriptable() {
-      let scriptCode = `// Scriptable Widget para GM SpA + Bobcat S130
-const DATA_URL = "${RAW_URL}";
-
-let req = new Request(DATA_URL);
-let data = await req.loadJSON();
-
-let totalIngresos = 0, totalEgresos = 0, gananciaBobcat = 0, gananciaFletes = 0;
-
-data.forEach(item => {
-  let ing = Number(item.ingreso_flete || 0) + Number(item.cobro_material || 0);
-  let eg = item.egresos || {};
-  let costos = Number(eg.costo_subservicio||0) + Number(eg.costo_material||0) + Number(eg.combustible||0) + Number(eg.peajes||0) + Number(eg.conductor||0) + Number(eg.viaticos||0);
-  totalIngresos += ing;
-  totalEgresos += costos;
-  if (item.tipo_servicio === "bobcat") {
-    gananciaBobcat += (ing - costos);
-  } else {
-    gananciaFletes += (ing - costos);
-  }
-});
-
-let saldoNeto = totalIngresos - totalEgresos;
-
-let widget = new ListWidget();
-widget.backgroundColor = new Color("#0f172a");
-widget.setPadding(14, 14, 14, 14);
-
-let title = widget.addText("🚛 GM SpA & BOBCAT");
-title.textColor = new Color("#94a3b8");
-title.font = Font.boldSystemFont(10);
-
-widget.addSpacer(4);
-
-let lblSaldo = widget.addText("Saldo Neto Total");
-lblSaldo.textColor = new Color("#64748b");
-lblSaldo.font = Font.systemFont(9);
-
-let valSaldo = widget.addText(\`$\${saldoNeto.toLocaleString("es-CL")}\`);
-valSaldo.textColor = saldoNeto >= 0 ? new Color("#22c55e") : new Color("#ef4444");
-valSaldo.font = Font.boldSystemFont(18);
-
-widget.addSpacer(6);
-
-let stackBottom = widget.addStack();
-stackBottom.layoutHorizontally();
-
-let col1 = stackBottom.addStack();
-col1.layoutVertically();
-let lblFl = col1.addText("Fletes");
-lblFl.textColor = new Color("#64748b");
-lblFl.font = Font.systemFont(8);
-let valFl = col1.addText(\`$\${gananciaFletes.toLocaleString("es-CL")}\`);
-valFl.textColor = new Color("#818cf8");
-valFl.font = Font.semiboldSystemFont(10);
-
-stackBottom.addSpacer();
-
-let col2 = stackBottom.addStack();
-col2.layoutVertically();
-let lblBc = col2.addText("Bobcat/Mat.");
-lblBc.textColor = new Color("#64748b");
-lblBc.font = Font.systemFont(8);
-let valBc = col2.addText(\`$\${gananciaBobcat.toLocaleString("es-CL")}\`);
-valBc.textColor = new Color("#fbbf24");
-valBc.font = Font.semiboldSystemFont(10);
-
-if (config.runsInWidget) {
-  Script.setWidget(widget);
-} else {
-  widget.presentSmall();
-}
-Script.complete();`;
-
-      document.getElementById('codeScriptable').textContent = scriptCode;
-    }
-
-    function copiarScriptable() {
-      let code = document.getElementById('codeScriptable').textContent;
-      navigator.clipboard.writeText(code);
-      alert('¡Código copiado! Pégalo en la app Scriptable de tu iPhone.');
-    }
+    function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
   </script>
 </body>
 </html>
